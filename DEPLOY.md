@@ -1,4 +1,15 @@
-# Masar · مسار: how to publish and install (version 1.0.1)
+# Masar · مسار: how to publish and install (version 1.0.2)
+
+## Releasing 1.0.2: server first, then the app
+1. **Cloudflare first:** Workers & Pages → masar-push → Edit code → replace everything with `server/worker.js`
+   → Deploy. Opening https://masar-push.ekhlas-assaedi.workers.dev should show `"version":3`.
+   From that moment dose alarms stop for every phone.
+2. **Then merge the 1.0.2 pull request.** Merging is the release: GitHub Pages serves the new files.
+3. **Check on a phone:** open Masar → Update now → Me & sharing shows Version 1.0.2 → Next clinic visit →
+   Appointment reminder → Send a test.
+
+1.0.2 was rebuilt on 26 Dec 2026 from the prototype at 1.0.2 and the build script xform102 (the original
+zip was lost). From now on the files in this repo are the source.
 
 Masar is a home-screen web app (PWA). It installs from a web link on iPhone and Android, with no App Store or Google Play.
 All diary data stays on the patient's phone. The web host only serves the app's files.

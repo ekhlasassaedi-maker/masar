@@ -1,3 +1,4 @@
+
 'use strict';
 /* ================= strings ================= */
 const STR = {
@@ -19,17 +20,17 @@ en:{
   medTitle:'My medicines', fromClinic:'Table from your clinic', issued:'Issued', importT:'Import table', importSub:'Choose the file your clinic exported from the Movement Dashboard, or paste its contents.',
   chooseFile:'Choose file', paste:'Or paste here', doImport:'Import', badFile:'This is not a medication table from the Movement Dashboard.',
   imported:'Medicine table imported', setTime:'Set time', timeFor:'Time for column', schedule:'When to take', reminders:'Reminders',
-  remDose:'Remind me to take my doses', remCheck:'Check-ins on diary days', remNote:'With phone notifications on, reminders arrive even when Masar is closed.',
+  remDose:'Show which dose is due now', remCheck:'Ask how I feel around doses on diary days', remNote:'These reminders show inside Masar only. Masar does not send phone alerts for doses: open it to see your next dose and mark it as taken.',
   qrShow:'Show code for the clinic', qrShowSub:'Your doctor scans it at the visit. It holds the last 14 days of your diary and your diary number, nothing else.', qrHide:'Close', qrEmpty:'Nothing recorded yet.',
   scanT:'Scan the clinic code', scanSub:'At your visit the clinic shows a code with your medicine table. Point the camera at it, or take a photo of it.', scanCam:'Use camera', scanPhoto:'Take a photo of the code', scanStop:'Stop',
   scanNone:'No code found. Hold the phone steady, close enough that the code fills most of the picture.', scanWrong:'This is not a medicine code from the clinic.', scanNoCam:'The camera is not available here. Use “Take a photo of the code” instead.',
   scanOther:'This code was made for diary {a}, but the diary on this phone is {b}. Import it anyway?', scanYes:'Import anyway', scanOk:'Diary number checked',
-  pushT:'Phone notifications', pushOn:'Notifications are on for this phone.', pushOffS:'Turn on notifications to get reminders even when Masar is closed.',
+  pushT:'Appointment reminder', pushOn:'On. Masar reminds you at 9 AM on each of the 3 days before your visit to record your diary.', pushOffS:'Get one phone reminder at 9 AM on each of the 3 days before your clinic visit, to record your diary. No other alerts are sent.', pushNoVisit:'Add your visit date above so Masar knows when to remind you.', pushNext:'Next reminder: {d}',
   pushInstall:'Add Masar to your Home Screen first. iPhone only sends notifications to apps opened from the Home Screen.', pushDenied:'Notifications are blocked for Masar. Allow them in the phone’s Settings › Notifications › Masar, then come back.',
-  pushUnsupported:'This phone or browser cannot receive notifications from Masar.', pushNoSrv:'The reminder service is not set up yet.', pushBtn:'Turn on notifications', pushTest:'Send a test', pushStop:'Turn off',
-  pushSent:'Test sent. It should arrive within a few seconds.', pushFail:'Could not reach the reminder service. Check your internet connection and try again.', pushReady:'Notifications turned on',
-  pushPrivacy:'Only your dose and check-in times and an anonymous phone address go to Masar’s reminder service. Your name, medicines and diary stay on this phone.',
-  pushPreview:'Preview: in the installed Masar app this asks the phone for permission and turns on notifications.', pushPreviewTest:'Preview: in the installed Masar app a test notification arrives now.',
+  pushUnsupported:'This phone or browser cannot receive notifications from Masar.', pushNoSrv:'The reminder service is not set up yet.', pushBtn:'Turn on the reminder', pushTest:'Send a test', pushStop:'Turn off',
+  pushSent:'Test sent. It should arrive within a few seconds.', pushFail:'Could not reach the reminder service. Check your internet connection and try again.', pushReady:'Appointment reminder turned on',
+  pushPrivacy:'Only the reminder times and an anonymous phone address go to Masar’s reminder service. Your name, medicines and diary stay on this phone.',
+  pushPreview:'Preview: in the installed Masar app this asks the phone for permission and turns on the appointment reminder.', pushPreviewTest:'Preview: in the installed Masar app a test notification arrives now.',
   pushPreviewNote:'This preview cannot send notifications. They work in the installed Masar app.',
   photo:'Add photo', photoTip:'Tap the pill to add a photo of your own tablet.', generic:'Generic',
   trTitle:'Trends', days7:'7 days', days14:'14 days', days30:'30 days',
@@ -122,17 +123,17 @@ ar:{
   medTitle:'أدويتي', fromClinic:'الجدول من عيادتك', issued:'تاريخ الإصدار', importT:'استيراد الجدول', importSub:'اختر الملف الذي صدّرته عيادتك من لوحة الحركة، أو الصق محتواه.',
   chooseFile:'اختر ملفاً', paste:'أو الصق هنا', doImport:'استيراد', badFile:'هذا ليس جدول أدوية من لوحة الحركة.',
   imported:'تم استيراد جدول الأدوية', setTime:'حدد الوقت', timeFor:'وقت العمود', schedule:'متى آخذها', reminders:'التذكيرات',
-  remDose:'ذكّرني بمواعيد الجرعات', remCheck:'أسئلة أيام المذكرة', remNote:'عند تفعيل إشعارات الجوال تصلك التذكيرات حتى عندما يكون مسار مغلقاً.',
+  remDose:'أظهر الجرعة التي حان وقتها', remCheck:'اسألني عن حالتي حول الجرعات في أيام المذكرة', remNote:'تظهر هذه التذكيرات داخل مسار فقط. لا يرسل مسار تنبيهات إلى الجوال للجرعات: افتح التطبيق لترى جرعتك القادمة وتسجّل أخذها.',
   qrShow:'اعرض الرمز للعيادة', qrShowSub:'يمسحه طبيبك في الزيارة. يحتوي على آخر 14 يوماً من مذكرتك ورقم مذكرتك فقط.', qrHide:'إغلاق', qrEmpty:'لا توجد تسجيلات بعد.',
   scanT:'امسح رمز العيادة', scanSub:'في زيارتك تعرض العيادة رمزاً فيه جدول أدويتك. وجّه الكاميرا إليه أو صوّره.', scanCam:'استخدم الكاميرا', scanPhoto:'صوّر الرمز', scanStop:'إيقاف',
   scanNone:'لم يُعثر على رمز. ثبّت الجوال واقترب حتى يملأ الرمز معظم الصورة.', scanWrong:'هذا ليس رمز أدوية من العيادة.', scanNoCam:'الكاميرا غير متاحة هنا. استخدم «صوّر الرمز» بدلاً منها.',
   scanOther:'صُنع هذا الرمز للمذكرة {a}، لكن المذكرة على هذا الجوال هي {b}. هل تريد استيراده على أي حال؟', scanYes:'استورد على أي حال', scanOk:'تم التحقق من رقم المذكرة',
-  pushT:'إشعارات الجوال', pushOn:'الإشعارات مفعّلة على هذا الجوال.', pushOffS:'فعّل الإشعارات لتصلك التذكيرات حتى عندما يكون مسار مغلقاً.',
+  pushT:'تذكير الموعد', pushOn:'مفعّل. يذكّرك مسار الساعة 9 صباحاً في كل يوم من الأيام الثلاثة السابقة لموعدك لتسجّل مذكرتك.', pushOffS:'يصلك تذكير واحد على الجوال الساعة 9 صباحاً في كل يوم من الأيام الثلاثة السابقة لموعد العيادة لتسجّل مذكرتك. لا تُرسَل أي تنبيهات أخرى.', pushNoVisit:'أضف تاريخ موعدك أعلاه ليعرف مسار متى يذكّرك.', pushNext:'التذكير القادم: {d}',
   pushInstall:'أضف مسار إلى الشاشة الرئيسية أولاً. لا يرسل الآيفون الإشعارات إلا للتطبيقات المفتوحة من الشاشة الرئيسية.', pushDenied:'الإشعارات محظورة لمسار. اسمح بها من الإعدادات › الإشعارات › مسار، ثم عد إلى هنا.',
-  pushUnsupported:'لا يستطيع هذا الجوال أو المتصفح استقبال إشعارات مسار.', pushNoSrv:'خدمة التذكير لم تُجهَّز بعد.', pushBtn:'فعّل الإشعارات', pushTest:'إشعار تجريبي', pushStop:'إيقاف',
-  pushSent:'تم إرسال الإشعار التجريبي. يفترض أن يصل خلال ثوانٍ.', pushFail:'تعذّر الوصول إلى خدمة التذكير. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', pushReady:'تم تفعيل الإشعارات',
-  pushPrivacy:'لا يُرسَل إلى خدمة التذكير في مسار إلا أوقات الجرعات والأسئلة وعنوان مجهول للجوال. يبقى اسمك وأدويتك ومذكرتك على هذا الجوال.',
-  pushPreview:'معاينة: في تطبيق مسار المثبّت يطلب هذا الزر إذن الجوال ويفعّل الإشعارات.', pushPreviewTest:'معاينة: في تطبيق مسار المثبّت يصل الآن إشعار تجريبي.',
+  pushUnsupported:'لا يستطيع هذا الجوال أو المتصفح استقبال إشعارات مسار.', pushNoSrv:'خدمة التذكير لم تُجهَّز بعد.', pushBtn:'فعّل التذكير', pushTest:'إشعار تجريبي', pushStop:'إيقاف',
+  pushSent:'تم إرسال الإشعار التجريبي. يفترض أن يصل خلال ثوانٍ.', pushFail:'تعذّر الوصول إلى خدمة التذكير. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', pushReady:'تم تفعيل تذكير الموعد',
+  pushPrivacy:'لا يُرسَل إلى خدمة التذكير في مسار إلا أوقات التذكير وعنوان مجهول للجوال. يبقى اسمك وأدويتك ومذكرتك على هذا الجوال.',
+  pushPreview:'معاينة: في تطبيق مسار المثبّت يطلب هذا الزر إذن الجوال ويفعّل تذكير الموعد.', pushPreviewTest:'معاينة: في تطبيق مسار المثبّت يصل الآن إشعار تجريبي.',
   pushPreviewNote:'لا تستطيع هذه المعاينة إرسال إشعارات. تعمل الإشعارات في تطبيق مسار المثبّت.',
   photo:'أضف صورة', photoTip:'اضغط على الحبة لإضافة صورة لحبتك.', generic:'الاسم العلمي',
   trTitle:'المتابعة', days7:'7 أيام', days14:'14 يوماً', days30:'30 يوماً',
@@ -216,7 +217,7 @@ const DAY = 864e5, SLOT = 18e5, MIN = 6e4;
    - AES-GCM 256 key generated on the phone, non-extractable, kept in the same database.
    - Every change is written in a single transaction (all or nothing), debounced, and flushed when the app goes to the background.
    - navigator.storage.persist() asks the phone not to clear the data automatically. */
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const DB_NAME = 'masar', STORE = 'kv';
 let S = null, memOnly = false, db = null, cKey = null, encOK = false, saveT = 0;
 const store = { persisted:false, canPersist:!!(navigator.storage && navigator.storage.persist) };
@@ -409,11 +410,17 @@ function checkins(){
   return out.sort((a, b) => a.at - b.at);
 }
 
-/* ================= phone notifications (Web Push) =================
+/* ================= appointment reminder (Web Push) =================
+   The only phone alert Masar sends: one reminder at 9 AM on each diary day before the clinic visit
+   (the 3 days before the visit date, or the 3 days started from "Is your appointment soon?").
+   Doses and "how do you feel" check-ins are shown inside the app only, never as phone alerts.
    iPhone home-screen apps cannot schedule their own alerts, so Masar's reminder service (Cloudflare Worker)
-   sends an empty push at each dose / check-in time. The service gets only: a random install ID, the phone's
-   push address, its time zone and the times. The installed app's sw.js writes the notification text from the
-   'notif' record kept on the phone. In this preview (no service worker) the buttons only show the flow. */
+   sends an empty push at each reminder time. The service gets only: a random install ID, the phone's push
+   address and the reminder times. The installed app's sw.js writes the notification text from the 'notif'
+   record kept on the phone. In this preview (no service worker) the buttons only show the flow. */
+const REMIND_AT = 9 * 60;   /* minutes after midnight, local time */
+/* PROTO_VERSION: the Masar web-app version this prototype matches. Bump it when a new app version is built from here. */
+const PROTO_VERSION = '1.0.2';
 const PUSH_URL = (typeof MASAR_PUSH_URL === 'string' ? MASAR_PUSH_URL : '').trim();   /* set in config.js */
 const VAPID_PUBLIC = 'BEz7oa4IHzImCTh1yy4MsIOqaMOk_Qt4CAeO8BLVqvGgEaEIFpmicx77Ik_Pd3xGyxlMRpm6Ub86jpGX7bZGzoc';
 const IS_APP = !!document.querySelector('link[rel="manifest"]');
@@ -430,26 +437,21 @@ function pushState(){
 }
 const b64uBytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 const rndHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => x.toString(16).padStart(2, '0')).join('');
-function diaryDayOn(ds){
-  const v = S.settings.visit, r = S.settings.rec;
-  if (v && ds >= addDays(v, -3) && ds < v) return true;
-  if (r && r.start && ds >= r.start && ds <= addDays(r.start, 2)) return true;
-  return !!(S.settings.hard || {})[ds];
+/* the reminder days still ahead: [{ day:'YYYY-MM-DD', ms }] */
+function remindDays(){
+  const v = S.settings.visit, r = S.settings.rec, td = todayS(), set = {};
+  if (v) for (let i = 3; i >= 1; i--) set[addDays(v, -i)] = 1;
+  if (r && r.start) for (let i = 0; i < 3; i++) set[addDays(r.start, i)] = 1;
+  return Object.keys(set).filter(d => d >= td).sort().map(d => ({ day: d, ms: dayStart(d) + REMIND_AT * MIN })).filter(x => x.ms > Date.now() + 60e3).slice(0, 12);
 }
 function pushPlan(){
-  const ds = doseSlots().filter(d => d.time != null);
-  const daily = S.settings.remDose ? [...new Set(ds.map(d => d.time))] : [];
-  const once = [], checks = [];
-  if (S.settings.remCheck) for (let i = 0; i < 3; i++) {
-    const day = addDays(todayS(), i); if (!diaryDayOn(day)) continue;
-    checkins().forEach(c => { const ms = dayStart(day) + c.at * MIN; checks.push(ms); if (c.kind === 'dose' && daily.indexOf(c.at) >= 0) return; if (ms > Date.now() + 60e3) once.push(ms); });
-  }
-  const notif = { lang: L(), doses: ds.map(d => ({ t: d.time, label: fmtTime(d.time), txt: d.items.map(x => x.name + ' × ' + x.amt).join(L() === 'ar' ? '، ' : ', ') })), checks };
-  return { daily, once, notif };
+  const days = remindDays(), once = days.map(x => x.ms);
+  return { once, sig: once.join(','), notif: { v: 2, lang: L(), visit: S.settings.visit || '', times: once } };
 }
 const notifSave = async o => { try { if (typeof idbPut === 'function' && db) await (o ? idbPut('notif', o) : idbDel('notif')); } catch (e) {} };
 async function pushPost(path, body){
-  const r = await fetch(PUSH_URL.replace(/\/+$/, '') + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+  let r; try { r = await fetch(PUSH_URL.replace(/\/+$/, '') + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }); } finally { clearTimeout(tm); }
   if (!r.ok && r.status !== 410) throw new Error('http ' + r.status);
   return r.json().catch(() => ({}));
 }
@@ -464,7 +466,7 @@ async function pushEnable(){
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUBLIC) });
-    S.settings.push = { on: true, id: (S.settings.push && S.settings.push.id) || rndHex(16), synced: '' };
+    S.settings.push = { on: true, id: (S.settings.push && S.settings.push.id) || rndHex(16), sig: null };
     await pushSync(sub); toast(t('pushReady'));
   } catch (e) { S.settings.push = Object.assign({}, S.settings.push, { on: false }); toast(t('pushFail')); }
   save(); render();
@@ -475,11 +477,14 @@ async function pushSync(sub){
   await notifSave(plan.notif);
   if (!sub) { const reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); }
   if (!sub) { S.settings.push.on = false; save(); return; }
-  await pushPost('/sync', { id: S.settings.push.id, endpoint: sub.endpoint, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', daily: plan.daily, once: plan.once });
-  S.settings.push.synced = todayS(); save();
+  if (plan.once.length) await pushPost('/sync', { v: 2, id: S.settings.push.id, endpoint: sub.endpoint, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', daily: [], once: plan.once });
+  else await pushPost('/remove', { id: S.settings.push.id });
+  S.settings.push.sig = plan.sig; S.settings.push.lang = L(); save();
 }
 let pushT = 0;
 function pushSyncSoon(){ if (!S || !pushOnFlag()) return; clearTimeout(pushT); pushT = setTimeout(() => pushSync().catch(() => {}), 800); }
+/* true when the reminder times on the server are not the ones this phone needs (changed date, failed earlier, new day) */
+const pushStale = () => { const p = S.settings.push || {}; return p.sig == null || pushPlan().sig !== p.sig || (p.lang || '') !== L(); };
 async function pushDisable(quiet){
   const p = S && S.settings.push; if (!p) return;
   if (IS_APP) {
@@ -492,14 +497,16 @@ async function pushDisable(quiet){
 }
 async function pushTest(){
   if (!IS_APP) { toast(t('pushPreviewTest')); return; }
-  try { await pushSync(); const r = await pushPost('/test', { id: S.settings.push.id }); toast(r && r.ok ? t('pushSent') : t('pushFail')); }
+  try { await pushSync(); const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) throw 0; const r = await pushPost('/test', { id: S.settings.push.id, endpoint: sub.endpoint }); toast(r && r.ok ? t('pushSent') : t('pushFail')); }
   catch (e) { toast(t('pushFail')); }
 }
 const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 function pushBoxHTML(){
   const st = pushState(), on = st === 'on', warn = st === 'denied' || st === 'install' || st === 'unsupported' || st === 'nosrv';
   const msg = { on: t('pushOn'), off: t('pushOffS'), install: t('pushInstall'), denied: t('pushDenied'), unsupported: t('pushUnsupported'), nosrv: t('pushNoSrv') }[st];
-  return '<div class="pushbox"><div class="pstat' + (on ? ' on' : warn ? ' warn' : '') + '"><span class="bell">' + BELL + '</span><div><b>' + t('pushT') + '</b><span>' + (on ? '✓ ' : '') + msg + '</span></div></div>' +
+  const nx = remindDays()[0];
+  const next = on ? '<p class="small" style="margin:0;color:' + (nx ? 'var(--ink)' : '#f6e04b') + '">' + (nx ? t('pushNext', { d: esc(fmtDate(nx.day, { weekday:'long', day:'numeric', month:'long' })) + ' · ' + fmtTime(REMIND_AT) }) : t('pushNoVisit')) + '</p>' : '';
+  return '<div class="pushbox"><div class="pstat' + (on ? ' on' : warn ? ' warn' : '') + '"><span class="bell">' + BELL + '</span><div><b>' + t('pushT') + '</b><span>' + (on ? '✓ ' : '') + msg + '</span></div></div>' + next +
     '<div class="row">' + (on ? '<button class="btn pri" type="button" data-act="pushtest">' + t('pushTest') + '</button><button class="btn" type="button" data-act="pushoff">' + t('pushStop') + '</button>'
       : st === 'off' ? '<button class="btn pri" type="button" data-act="pushon">' + t('pushBtn') + '</button>' : '') + '</div>' +
     '<p class="muted small" style="margin:0">' + t('pushPrivacy') + (IS_APP ? '' : '<br>' + t('pushPreviewNote')) + '</p></div>';
@@ -717,6 +724,12 @@ function nudgeHTML(){
   if (!nudgeDue()) return '';
   return '<section class="card sec" style="margin-top:6px;border-color:#3a3b42"><h2>' + t('nudgeQ') + '</h2><p style="margin:0">' + t('nudgeSub') + '</p><div class="row"><button class="btn pri" type="button" data-act="nudgeyes">' + t('nudgeYes') + '</button><button class="btn" type="button" data-act="nudgelater">' + t('nudgeLater') + '</button></div></section>';
 }
+/* the next dose today that is not marked yet (shown in the app; no phone alert) */
+function nextDose(){
+  const td = todayS(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = S.events.filter(e => e.k === 'skip' && e.ts >= b && e.ts < b + DAY);
+  const d = doseSlots().find(d => d.time != null && !taken.some(e => sameSlot(e, d)) && !skips.some(e => sameSlot(e, d)) && nowM <= d.time + 120);
+  return d ? Object.assign({ diff: d.time - nowM }, d) : null;
+}
 function stateBtn(s, cur){
   const on = cur && cur.s === s;
   return '<button class="sbtn" type="button" data-state="' + s + '" style="--c:var(--s-' + s + ')" aria-pressed="' + !!on + '"><i class="sw"></i><span class="sl"><b>' + t('s_' + s) + '</b><span>' + t('d_' + s) + '</span></span>' +
@@ -744,7 +757,8 @@ function todayHTML(){
   h += '</section>';
   /* doses */
   const ds = doseSlots(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = S.events.filter(e => e.k === 'skip' && e.ts >= b && e.ts < b + DAY);
-  h += sepr('#f6e04b', 'sepMeds') + '<section class="card sec tab" style="--c:#f6e04b"><div class="spread"><h2>' + t('doses') + '</h2></div>';
+  const nxd = nextDose();
+  h += sepr('#f6e04b', 'sepMeds') + '<section class="card sec tab" style="--c:#f6e04b"><div class="spread"><h2>' + t('doses') + '</h2>' + (nxd ? '<span class="chip' + (nxd.diff <= 0 ? ' hot' : '') + '">' + t('nextDose') + ' ' + fmtTime(nxd.time) + ' · ' + (nxd.diff <= 0 ? t('due') : t('inX', { x: durTxt(nxd.diff) })) + '</span>' : '') + '</div>';
   if (!ds.length) h += '<p class="muted" style="margin:0">' + t('noMeds') + '</p>';
   else {
     h += '<ul class="doses">' + ds.map(d => {
@@ -808,11 +822,11 @@ function medsHTML(){
       ds.map(d => '<div class="tlg' + (done(d) ? ' done' : d === nx ? ' next' : '') + '"><div class="tt"><b class="num">' + (d.time != null ? fmtTime(d.time) : '—') + '</b><i></i></div><div class="tlc">' +
         (d.time != null && parseHead(d.head) == null ? '<div class="sub">' + esc(d.head) + '</div>' : '') +
         (d.time == null ? '<label class="tset"><span>' + esc(d.head) + ' · ' + t('setTime') + '</span><input type="time" class="inp" data-coltime="' + d.col + '"></label>' : '') +
-        d.items.map(x => '<div class="med"><button type="button" class="pill" data-photo="' + esc(x.name) + '" aria-label="' + esc(t('photo') + ': ' + x.name) + '">' + (S.photos[x.name] ? '<img alt="" src="' + S.photos[x.name] + '">' : pillSVG) + '</button><div style="min-width:0"><div class="nm">' + esc(x.name) + '</div>' + (x.generic ? '<div class="gn">' + esc(x.generic) + '</div>' : '') + '</div><span class="amt num">× ' + esc(x.amt) + '</span></div>').join('') +
+        d.items.map(x => '<div class="med"><button type="button" class="pill" data-photo="' + esc(x.name) + '" aria-label="' + esc(t('photo') + ': ' + x.name) + '">' + (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(S.photos[x.name] || '') ? '<img alt="" src="' + S.photos[x.name] + '">' : pillSVG) + '</button><div style="min-width:0"><div class="nm">' + esc(x.name) + '</div>' + (x.generic ? '<div class="gn">' + esc(x.generic) + '</div>' : '') + '</div><span class="amt num">× ' + esc(x.amt) + '</span></div>').join('') +
         '</div></div>').join('') + '</div><input type="file" accept="image/*" id="photoin" hidden></div>';
     h += sepr('#3fe08e', 'reminders') + '<section class="card sec tab" style="--c:#3fe08e"><div>' +
       '<label class="switch"><span>' + t('remDose') + '</span><input type="checkbox" id="remDose"' + (S.settings.remDose ? ' checked' : '') + '></label>' +
-      '<label class="switch"><span>' + t('remCheck') + '</span><input type="checkbox" id="remCheck"' + (S.settings.remCheck ? ' checked' : '') + '></label></div>' + pushBoxHTML() + '</section>';
+      '<label class="switch"><span>' + t('remCheck') + '</span><input type="checkbox" id="remCheck"' + (S.settings.remCheck ? ' checked' : '') + '></label></div><p class="hint" style="padding:0">' + t('remNote') + '</p></section>';
     h += sepr('#ef4a2e', 'fromClinic') + '<div class="sec tabs" style="--c:#ef4a2e"><details class="more"><summary>' + t('fullTable') + '</summary><div class="in"><div class="tscroll" dir="ltr" style="margin:0"><table class="num"><thead><tr><th>#</th><th>' + t('meds') + '</th><th>' + t('generic') + '</th>' + m.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
       m.meds.map((x, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.generic) + '</td>' + m.columns.map((c, j) => '<td>' + esc((x.cells || [])[j] || '') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div></details>';
   } else h += '<div class="sec">';
@@ -960,7 +974,7 @@ function meHTML(){
     h += '<div class="vshow"><div class="vday"><b class="num">' + new Date(dayStart(vs)).getDate() + '</b><span>' + esc(fmtDate(vs, { month:'short' })) + '</span></div><div><div class="wd">' + esc(fmtDate(vs, { weekday:'long' }) + ' · ' + vs.slice(0, 4)) + '</div><span class="cdn">' + daysTo(n) + '</span></div></div>' +
       '<details class="more" style="background:var(--surface-2);border-color:transparent"><summary>' + t('changeDate') + '</summary><div class="in">' + boxes + '</div></details>';
   } else h += boxes;
-  h += '<p class="hint" style="padding:0">' + t('visitSub') + '</p></section>';
+  h += '<p class="hint" style="padding:0">' + t('visitSub') + '</p>' + pushBoxHTML() + '</section>';
   h += sepr('#f6e04b', 'share') + '<div class="sec tabs" style="--c:#f6e04b"><div class="acts2"><button class="atile pri" type="button" data-act="sharejson">' + IC.file + '<span>' + t('shareT') + '<small>' + t('sendClinic') + '</small></span></button><button class="atile" type="button" data-act="sharecsv">' + IC.grid + '<span>' + t('shareX') + '<small>Excel · ' + t('forYou') + '</small></span></button><button class="atile wide" type="button" data-act="qrshow" aria-expanded="' + !!ui.showQR + '">' + IC.qr + '<span>' + t(ui.showQR ? 'qrHide' : 'qrShow') + '</span></button></div>' + (ui.showQR ? diaryQRHTML() : '') + '<p class="hint">' + t('shareSub') + '</p></div>';
   const ok = '<span class="ok" aria-hidden="true">✓</span>', no = '<span style="color:var(--s-off);font-weight:600" aria-hidden="true">!</span>';
   h += '<section class="card sec" style="margin-top:14px"><h2>' + t('dataT') + '</h2><ul class="dlist">' +
@@ -1015,7 +1029,7 @@ function importMeds(txt){
   let d; try { d = JSON.parse(txt); } catch (e) { d = null; }
   if (!d || d.format !== 'movement-meds' || !Array.isArray(d.columns) || !Array.isArray(d.meds)) { ui.importErr = t('badFile'); render(); return; }
   S.meds = { format:d.format, version:d.version, issued:d.issued || todayS(), source:d.source || '', columns:d.columns.map(String), meds:d.meds.map(x => ({ name:String(x.name || ''), generic:String(x.generic || ''), cells:(x.cells || []).map(String) })), times:d.columns.map(c => { const o = S.meds && S.meds.columns ? S.meds.columns.indexOf(String(c)) : -1; return o >= 0 && S.meds.times ? (S.meds.times[o] == null ? null : S.meds.times[o]) : null; }) };
-  ui.importErr = ''; save(); toast(t('imported')); render(); pushSyncSoon();
+  ui.importErr = ''; save(); toast(t('imported')); render();
 }
 function resizeImage(file){
   return new Promise((res, rej) => {
@@ -1055,7 +1069,7 @@ document.addEventListener('click', async e => {
     const b0 = dayStart(todayS()), nowM = (Date.now() - b0) / MIN;
     if (slot.time != null && nowM - slot.time > 30 && ui.askTake !== slot.col) { ui.askTake = slot.col; render(); return; }
     const ts = d.when2 === 'sched' ? b0 + slot.time * MIN : Date.now();
-    ui.askTake = null; addEvent({ ts, k:'dose', col:slot.col, head:slot.head, at:slot.time }); toast(t('saved')); render(); return;
+    ui.askTake = null; addEvent({ ts, k:'dose', col:slot.col, head:slot.head, at:slot.time }); const nx2 = nextDose(); toast(t('saved') + (nx2 ? ' · ' + t('nextDose') + ' ' + fmtTime(nx2.time) : '')); render(); return;
   }
   if (d.undo != null) { const slot = doseSlots().find(x => x.col === +d.undo); if (!slot) return; const b0 = dayStart(todayS()); S.events = S.events.filter(e => !((e.k === 'dose' || e.k === 'skip') && e.ts >= b0 && e.ts < b0 + DAY && sameSlot(e, slot))); ui.askTake = null; save(); toast(t('undone')); render(); return; }
   if (d.skip != null) { const slot = doseSlots().find(x => x.col === +d.skip); if (!slot) return; ui.askTake = null; addEvent({ ts: Date.now(), k:'skip', col:slot.col, head:slot.head, at:slot.time }); render(); return; }
@@ -1082,14 +1096,14 @@ document.addEventListener('click', async e => {
     case 'pushoff': await pushDisable(); break;
     case 'pushtest': await pushTest(); break;
     case 'paintdone': save(); ui.tab = 'today'; render(); scrollTo(0, 0); break;
-    case 'hard': { const td = todayS(); if (S.settings.hard[td]) delete S.settings.hard[td]; else S.settings.hard[td] = true; save(); render(); pushSyncSoon(); break; }
+    case 'hard': { const td = todayS(); if (S.settings.hard[td]) delete S.settings.hard[td]; else S.settings.hard[td] = true; save(); render(); break; }
     case 'importpaste': importMeds(($('#medpaste') || {}).value || ''); break;
     case 'copyid': try { await navigator.clipboard.writeText(S.profile.id); toast(t('copied')); } catch (x) { const r = document.createRange(), el = document.querySelector('.bigid'); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } break;
     case 'sharejson': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.json', JSON.stringify(clinicExport(), null, 1), 'application/json'); break;
     case 'sharecsv': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.csv', '\ufeff' + clinicCSV(), 'text/csv'); break;
     case 'backup': if (S.demo) break; if (await saveFile('masar-backup-' + todayS() + '.json', JSON.stringify(Object.assign({ format:'movement-diary-backup', app:'Masar ' + APP_VERSION }, S, { settings:Object.assign({}, S.settings, { lastBackup:todayS() }) })), 'application/json')) { S.settings.lastBackup = todayS(); S.settings.bkSnooze = ''; save(); render(); } break;
     case 'bklater': S.settings.bkSnooze = addDays(todayS(), 7); save(); render(); break;
-    case 'restoreyes': if (ui.pendingRestore) { S = ui.pendingRestore; ui.pendingRestore = null; migrate(); save(); toast(t('restored')); render(); } break;
+    case 'restoreyes': if (ui.pendingRestore) { const keep = S.settings.push; S = ui.pendingRestore; ui.pendingRestore = null; migrate(); if (keep) S.settings.push = Object.assign({}, keep, { sig: null }); else delete S.settings.push; save(); toast(t('restored')); render(); pushSyncSoon(); } break;
     case 'restoreno': ui.pendingRestore = null; render(); break;
     case 'del': ui.confirmDel = true; render(); break;
     case 'delno': ui.confirmDel = false; render(); break;
@@ -1103,8 +1117,8 @@ document.addEventListener('change', async e => {
   if (el.id === 'scanphoto' && el.files[0]) { const f = el.files[0]; el.value = ''; try { scanGot(await MasarLink.scanImage(f)); } catch (x) { ui.scanMsg = t('scanNone'); render(); } }
   if (el.id === 'photoin' && el.files[0] && photoFor) { try { S.photos[photoFor] = await resizeImage(el.files[0]); save(); render(); } catch (x) {} }
   if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; try { if (S.demo) throw 0; const d = JSON.parse(await f.text()); if (d.format !== 'movement-diary-backup' || !d.profile || !/^\d{10}$/.test(String(d.profile.id || '')) || !Array.isArray(d.events)) throw 0; delete d.format; ui.pendingRestore = d; render(); } catch (x) { toast(t('badFile')); } }
-  if (el.id === 'remDose' || el.id === 'remCheck') { S.settings[el.id] = el.checked; save(); pushSyncSoon(); }
-  if (el.dataset.coltime != null && el.value) { const [h, m] = el.value.split(':').map(Number); S.meds.times[+el.dataset.coltime] = h * 60 + m; save(); render(); pushSyncSoon(); }
+  if (el.id === 'remDose' || el.id === 'remCheck') { S.settings[el.id] = el.checked; save(); }
+  if (el.dataset.coltime != null && el.value) { const [h, m] = el.value.split(':').map(Number); S.meds.times[+el.dataset.coltime] = h * 60 + m; save(); render(); }
 });
 document.addEventListener('input', e => { if (S && e.target.id === 'nm') { S.profile.name = e.target.value.trim(); save(); } });
 let lastX = 0, lastY = 0, scrollRAF = 0;
@@ -1135,7 +1149,7 @@ function todaySig(){
   if (!S) return '';
   const b = dayStart(todayS()), nowM = (Date.now() - b) / MIN, c = currentState(), ci = dueCheckin();
   const doseSt = doseSlots().map(d => d.time == null ? 'x' : (nowM >= d.time - 20 && nowM <= d.time + 120 ? 'due' : nowM > d.time + 120 ? 'past' : 'up')).join(',');
-  return [todayS(), Math.floor(nowM / 30), mode().k, ci ? ci.kind + ci.at : '', c ? c.ts : '', doseSt, nudgeDue()].join('|');
+  return [todayS(), Math.floor(nowM / 5), mode().k, ci ? ci.kind + ci.at : '', c ? c.ts : '', doseSt, nudgeDue()].join('|');
 }
 let lastSig = '';
 setInterval(() => { if (!S || ui.tab !== 'today' || document.activeElement.matches('input,textarea')) return; const s = todaySig(); if (s !== lastSig) { lastSig = s; render(); } }, 60000);
@@ -1160,5 +1174,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   render();
   pushDaily();
 })();
-function pushDaily(){ if (S && !S.demo && pushOnFlag() && S.settings.push.synced !== todayS()) pushSyncSoon(); }
+function pushDaily(){ if (S && !S.demo && pushOnFlag() && pushStale()) pushSyncSoon(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pushDaily(); });
