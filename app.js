@@ -113,10 +113,7 @@ en:{
   p_src:'Of the recorded time, {p}% was tapped at the moment, {c}% was carried on from a tap until the next one, and {r}% was filled in later.',
   wsT:'Share of your waking day', wsOff:'OFF', wsOnt:'Troublesome dyskinesia', wsDys:'Any dyskinesia',
   wsDoc:'For your doctor · MDS-UPDRS 4.3 (time in OFF): {a} · 4.1 (time with dyskinesia): {b}', wsNote:'Counted on full days only. Sleep and empty hours are left out.',
-  remAt:'Reminder time', remAtSaved:'Reminder time: {t}',
-  bkPwT:'Protect the backup with a password (optional)', bkPw:'Password', bkPw2:'Type it again',
-  bkPwNote:'Write the password down. Without it the backup cannot be opened, by you or by the clinic.', bkPwMis:'The two passwords are not the same.', bkPwShort:'Use at least 4 characters.',
-  bkLocked:'This backup has a password.', bkOpen:'Open backup', bkWrong:'Wrong password, or the file is damaged.', bkSavedPw:'Backup saved with a password'
+  remAt:'Reminder time', remAtSaved:'Reminder time: {t}'
 },
 ar:{
   hello:'مرحباً', today:'اليوم', meds:'أدويتي', trends:'المتابعة', me:'أنا والمشاركة',
@@ -229,10 +226,7 @@ ar:{
   p_src:'من الوقت المسجل: {p}٪ ضغطتَه في حينه، و{c}٪ امتدّ من ضغطة إلى التي بعدها، و{r}٪ أكملته لاحقاً.',
   wsT:'نسبتها من ساعات يقظتك', wsOff:'أوف OFF', wsOnt:'حركات تلوّي مزعجة', wsDys:'أي حركات تلوّي',
   wsDoc:'لطبيبك · MDS-UPDRS 4.3 (وقت الأوف): {a} · 4.1 (وقت حركات التلوّي): {b}', wsNote:'تُحسب من الأيام المكتملة وحدها، ولا تدخل فيها ساعات النوم ولا الساعات الفارغة.',
-  remAt:'وقت التذكير', remAtSaved:'وقت التذكير: {t}',
-  bkPwT:'احمِ النسخة بكلمة مرور (اختياري)', bkPw:'كلمة المرور', bkPw2:'اكتبها مرة أخرى',
-  bkPwNote:'اكتب كلمة المرور على ورقة؛ فلا تُفتح النسخة بدونها، لا عندك ولا عند العيادة.', bkPwMis:'كلمتا المرور غير متطابقتين.', bkPwShort:'اكتب 4 أحرف على الأقل.',
-  bkLocked:'هذه النسخة محمية بكلمة مرور.', bkOpen:'افتح النسخة', bkWrong:'كلمة المرور خاطئة، أو الملف تالف.', bkSavedPw:'حُفظت النسخة بكلمة مرور'
+  remAt:'وقت التذكير', remAtSaved:'وقت التذكير: {t}'
 }};
 const STATES = ['sleep','off','on','onm','ont'];
 const TAGS = ['pain','tremor','freeze'];
@@ -777,31 +771,8 @@ function welcomeHTML(){
 function restoreWHTML(){
   let h = '<label class="btn" style="display:inline-flex;align-items:center;align-self:flex-start;cursor:pointer">' + t('haveDiary') + '<input type="file" accept=".json,application/json" id="restorew" hidden></label>';
   if (ui.wErr) h += '<p class="err" role="alert" style="margin:0">' + esc(ui.wErr) + '</p>';
-  if (ui.locked && ui.locked.where === 'w') h += lockedHTML('w');
   if (ui.wRestore) { const r = ui.wRestore, bd = (r.settings && r.settings.lastBackup) || ''; h += '<div class="confirm" style="border-color:var(--accent)"><span>' + esc(t('wRestoreSure', { id: '\u2066' + r.profile.id.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') + '\u2069', d: bd ? fmtDate(bd, { day:'numeric', month:'long', year:'numeric' }) : '—' })) + '</span><div class="row"><button class="btn pri" type="button" data-act="wrestoreyes">' + t('restoreYes') + '</button><button class="btn" type="button" data-act="wrestoreno">' + t('cancel') + '</button></div></div>'; }
   return h;
-}
-/* optional backup password (1.0.5): PBKDF2-SHA-256 (310,000 rounds) -> AES-GCM 256; the password is never stored */
-const B64 = { to: u => { let s = ''; u.forEach(x => s += String.fromCharCode(x)); return btoa(s); }, from: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
-async function pwKey(pw, salt, iter){
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt, iterations:iter }, base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
-}
-async function lockBackup(txt, pw){
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 310000;
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await pwKey(pw, salt, iter), new TextEncoder().encode(txt)));
-  return JSON.stringify({ format:'movement-diary-backup-locked', v:1, app:'Masar ' + APP_VERSION, kdf:{ name:'PBKDF2', hash:'SHA-256', iter, salt:B64.to(salt) }, iv:B64.to(iv), data:B64.to(data) });
-}
-const isLocked = txt => { try { const d = JSON.parse(txt); return d && d.format === 'movement-diary-backup-locked'; } catch (e) { return false; } };
-async function unlockBackup(txt, pw){
-  const d = JSON.parse(txt), k = d.kdf || {};
-  const iter = Math.min(5e6, Math.max(1e4, +k.iter || 310000));
-  const raw = await crypto.subtle.decrypt({ name:'AES-GCM', iv:B64.from(d.iv) }, await pwKey(pw, B64.from(k.salt), iter), B64.from(d.data));
-  return new TextDecoder().decode(raw);
-}
-function lockedHTML(where){
-  return '<div class="confirm" style="border-color:var(--accent)"><span>' + t('bkLocked') + '</span><input class="inp" type="password" id="ulpw_' + where + '" autocomplete="off" aria-label="' + esc(t('bkPw')) + '" placeholder="' + esc(t('bkPw')) + '">' +
-    (ui.ulErr ? '<span class="err">' + esc(ui.ulErr) + '</span>' : '') + '<div class="row"><button class="btn pri" type="button" data-act="unlock" data-where="' + where + '">' + t('bkOpen') + '</button><button class="btn" type="button" data-act="unlockno">' + t('cancel') + '</button></div></div>';
 }
 /* a backup file -> diary state, or throws */
 function readBackup(txt){
@@ -1096,9 +1067,6 @@ function meHTML(){
     '<li>' + (store.persisted ? ok + '<span>' + t('dataKeep') : no + '<span>' + t('dataKeepNo') + (isStandalone() ? '' : ' <button class="btn ghost sm" type="button" data-tab="install" style="min-height:0;padding:0">' + t('instHow') + '</button>')) + '</span></li>' +
     '<li>' + (S.settings.lastBackup ? ok : no) + '<span>' + t('lastBk') + ': ' + (S.settings.lastBackup ? esc(fmtDate(S.settings.lastBackup, { day:'numeric', month:'long', year:'numeric' })) : t('never')) + '</span></li></ul></section>';
   h += sepr('#ef4a2e', 'backup') + '<div class="sec tabs" style="--c:#ef4a2e"><div class="acts2"><button class="atile" type="button" data-act="backup">' + IC.save + '<span>' + t('saveBackup') + '</span></button><label class="atile">' + IC.restore + '<span>' + t('restore') + '</span><input type="file" accept=".json,application/json" id="restorein" hidden></label></div><p class="hint">' + t('backupSub') + '</p>' +
-    '<details class="more"' + (ui.bkErr ? ' open' : '') + '><summary>' + t('bkPwT') + '</summary><div class="in"><input class="inp" type="password" id="bkpw" autocomplete="new-password" placeholder="' + esc(t('bkPw')) + '" aria-label="' + esc(t('bkPw')) + '"><input class="inp" type="password" id="bkpw2" autocomplete="new-password" placeholder="' + esc(t('bkPw2')) + '" aria-label="' + esc(t('bkPw2')) + '">' +
-      (ui.bkErr ? '<span class="err">' + esc(ui.bkErr) + '</span>' : '') + '<p class="muted small" style="margin:0">' + t('bkPwNote') + '</p></div></details>' +
-    (ui.locked && ui.locked.where === 'me' ? lockedHTML('me') : '') +
     (ui.pendingRestore ? '<div class="confirm"><span>' + t('restoreSure') + '</span><div class="row"><button class="btn danger" type="button" data-act="restoreyes">' + t('restoreYes') + '</button><button class="btn" type="button" data-act="restoreno">' + t('cancel') + '</button></div></div>' : '') + '</div>';
   h += sepr('#6f86b0', 'settings') + '<section class="slist sec tab" style="--c:#6f86b0"><label class="srow"><span>' + t('name') + '</span><input class="inp" id="nm" maxlength="30" value="' + esc(p.name) + '" autocomplete="off"></label>' +
     '<div class="srow"><span>' + t('lang') + '</span><div class="seg" role="group" style="align-self:flex-start"><button type="button" data-lang="en" aria-pressed="' + (L() === 'en') + '">English</button><button type="button" data-lang="ar" aria-pressed="' + (L() === 'ar') + '">العربية</button></div></div>' +
@@ -1174,14 +1142,6 @@ document.addEventListener('click', async e => {
   if (d.act === 'begin') { const nm = ($('#w_name') || {}).value || ''; S = fresh(S0lang); S.profile.name = nm.trim(); migrate(); await flush(); protect().then(() => { if (ui.tab === 'me') render(); }); ui.tab = 'today'; render(); return; }
   if (d.act === 'example') { S = demoData(); migrate(); ui.tab = 'today'; render(); return; }
   if (d.act === 'wrestoreno') { ui.wRestore = null; render(); return; }
-  if (d.act === 'unlockno') { ui.locked = null; ui.ulErr = ''; render(); return; }
-  if (d.act === 'unlock' && ui.locked) {
-    const pw = ($('#ulpw_' + ui.locked.where) || {}).value || '', lk = ui.locked;
-    let st; try { st = readBackup(await unlockBackup(lk.txt, pw)); } catch (x) { ui.ulErr = t('bkWrong'); render(); return; }
-    ui.locked = null; ui.ulErr = '';
-    if (lk.where === 'w' && !S) ui.wRestore = st; else if (S && !S.demo) { ui.pendingHadPush = !!(st.settings && st.settings.push); ui.pendingRestore = st; }
-    render(); return;
-  }
   if (d.act === 'wrestoreyes' && ui.wRestore && !S) {
     S = ui.wRestore; ui.wRestore = null; ui.wErr = ''; migrate();
     delete S.settings.push; S.settings.remAgain = true; S.settings.idNote = false;   /* a new install has its own phone address */
@@ -1234,16 +1194,7 @@ document.addEventListener('click', async e => {
     case 'copyid': try { await navigator.clipboard.writeText(S.profile.id); toast(t('copied')); } catch (x) { const r = document.createRange(), el = document.querySelector('.bigid'); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } break;
     case 'sharejson': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.json', JSON.stringify(clinicExport(), null, 1), 'application/json'); break;
     case 'sharecsv': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.csv', '\ufeff' + clinicCSV(), 'text/csv'); break;
-    case 'backup': {
-      if (S.demo) break;
-      const pw = ($('#bkpw') || {}).value || '', pw2 = ($('#bkpw2') || {}).value || '';
-      ui.bkErr = pw || pw2 ? (pw !== pw2 ? t('bkPwMis') : pw.length < 4 ? t('bkPwShort') : '') : '';
-      if (ui.bkErr) { render(); break; }
-      let txt = JSON.stringify(Object.assign({ format:'movement-diary-backup', app:'Masar ' + APP_VERSION }, S, { settings:Object.assign({}, S.settings, { lastBackup:todayS() }) }));
-      if (pw) txt = await lockBackup(txt, pw);
-      if (await saveFile('masar-backup-' + todayS() + (pw ? '-locked' : '') + '.json', txt, 'application/json')) { S.settings.lastBackup = todayS(); S.settings.bkSnooze = ''; save(); if (pw) toast(t('bkSavedPw')); render(); }
-      break;
-    }
+    case 'backup': if (S.demo) break; if (await saveFile('masar-backup-' + todayS() + '.json', JSON.stringify(Object.assign({ format:'movement-diary-backup', app:'Masar ' + APP_VERSION }, S, { settings:Object.assign({}, S.settings, { lastBackup:todayS() }) })), 'application/json')) { S.settings.lastBackup = todayS(); S.settings.bkSnooze = ''; save(); render(); } break;
     case 'bklater': S.settings.bkSnooze = addDays(todayS(), 7); save(); render(); break;
     case 'remagain': S.settings.remAgain = false; save(); ui.tab = 'me'; render(); scrollTo(0, 0); break;
     case 'remagainok': S.settings.remAgain = false; save(); render(); break;
@@ -1267,12 +1218,12 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const el = e.target;
-  if (el.id === 'restorew' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.wErr = ''; ui.wRestore = null; ui.locked = null; ui.ulErr = ''; const txt = await f.text(); if (isLocked(txt)) { ui.locked = { where:'w', txt }; render(); return; } try { ui.wRestore = readBackup(txt); } catch (x) { ui.wErr = t('notBackup'); } render(); return; }
+  if (el.id === 'restorew' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.wErr = ''; ui.wRestore = null; try { ui.wRestore = readBackup(await f.text()); } catch (x) { ui.wErr = t('notBackup'); } render(); return; }
   if (!S) return;
   if (el.id === 'medfile' && el.files[0]) { const f = el.files[0]; el.value = ''; importMeds(await f.text()); }
   if (el.id === 'scanphoto' && el.files[0]) { const f = el.files[0]; el.value = ''; try { await scanGot(await MasarLink.scanImage(f)); } catch (x) { ui.scanMsg = t('scanNone'); render(); } }
   if (el.id === 'photoin' && el.files[0] && photoFor) { try { S.photos[photoFor] = await resizeImage(el.files[0]); save(); render(); } catch (x) {} }
-  if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.locked = null; ui.ulErr = ''; try { if (S.demo) throw 0; const txt = await f.text(); if (isLocked(txt)) { ui.locked = { where:'me', txt }; render(); return; } const d = readBackup(txt); ui.pendingHadPush = !!(d.settings && d.settings.push); ui.pendingRestore = d; render(); } catch (x) { toast(t('notBackup')); } }
+  if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; try { if (S.demo) throw 0; const d = readBackup(await f.text()); ui.pendingHadPush = !!(d.settings && d.settings.push); ui.pendingRestore = d; render(); } catch (x) { toast(t('notBackup')); } }
   if (el.id === 'remDose' || el.id === 'remCheck') { S.settings[el.id] = el.checked; save(); }
   if (el.id === 'remat' && /^\d\d:\d\d$/.test(el.value)) { const v = +el.value.slice(0, 2) * 60 + +el.value.slice(3, 5); if (v !== remindAt()) { S.settings.remindAt = v; save(); toast(t('remAtSaved', { t: fmtTime(v) })); render(); pushSyncSoon(); } }
   if (el.dataset.coltime != null && el.value) { const [h, m] = el.value.split(':').map(Number); S.meds.times[+el.dataset.coltime] = h * 60 + m; save(); render(); }

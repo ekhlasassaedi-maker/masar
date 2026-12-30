@@ -1,4 +1,4 @@
-"""Masar Round 3 test (1.0.5): updates at launch, reminder time setting, backup password, spreadsheet guard.
+"""Masar Round 3 test (1.0.5): updates at launch, reminder time setting, spreadsheet guard.
 
 What it does:
   1. Update at launch: installs this version, records a diary, then a newer version appears on the server.
@@ -6,9 +6,7 @@ What it does:
      appears after the patient has started tapping shows the "Update now" bar instead.
   2. Reminder time: Me & sharing › Appointment reminder › Reminder time set to 7:30 AM; the reminder plan
      uses 7:30 on the 3 diary days and the text says 7:30.
-  3. Backup password: mismatched passwords are refused; a backup saved with a password holds no readable
-     diary or nickname; restoring it on the first screen of a new browser asks for the password, refuses a
-     wrong one, and with the right one restores the same diary ID and entries.
+  3. Plain backups still save and restore on the first screen (the backup password was left out, 30 Dec).
   4. Spreadsheet: a dose column called "=HYPERLINK(...)" is written as text, not as a formula.
 Run from the repo root:  python3 tests/round3_test.py
 """
@@ -133,17 +131,12 @@ def main():
         check(p2.evaluate('S.settings.remindAt') == 450 and plan == [450, 450, 450], 'reminder time 7:30 AM: plan has 3 reminders at 7:30 (%s)' % plan)
         check('7:30 AM' in p2.inner_text('#app'), 'the reminder text shows 7:30 AM')
 
-        # backup password
-        p2.click('text=Protect the backup with a password')
-        p2.fill('#bkpw', 'tulip-42'); p2.fill('#bkpw2', 'tulip-43'); p2.click('[data-act=backup]'); p2.wait_for_timeout(300)
-        check('not the same' in p2.inner_text('#app'), 'two different passwords are refused')
-        p2.fill('#bkpw', 'tulip-42'); p2.fill('#bkpw2', 'tulip-42')
+        # plain backup (no password option)
+        check(p2.query_selector('#bkpw') is None, 'no backup password option')
         with p2.expect_download() as dl:
             p2.click('[data-act=backup]')
-        bk = os.path.join(tmp, 'locked.json'); dl.value.save_as(bk)
-        raw = open(bk, encoding='utf-8').read(); j = json.loads(raw)
-        check(j.get('format') == 'movement-diary-backup-locked' and 'Secret nickname' not in raw and did not in raw and '"events"' not in raw,
-              'locked backup: no readable nickname, diary ID or entries')
+        bk = os.path.join(tmp, 'plain.json'); dl.value.save_as(bk)
+        check(json.load(open(bk, encoding='utf-8')).get('format') == 'movement-diary-backup', 'backup saves as a plain Masar backup')
         did2 = p2.evaluate('S.profile.id'); nev = p2.evaluate('S.events.length')
 
         # spreadsheet guard
@@ -155,13 +148,9 @@ def main():
         c3 = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
         p3 = c3.new_page(); p3.on('pageerror', lambda e: errors.append(str(e)))
         p3.goto(url); wait(p3, "typeof APP_VERSION === 'string'")
-        p3.set_input_files('#restorew', bk); p3.wait_for_timeout(300)
-        check(p3.query_selector('#ulpw_w') is not None, 'first screen asks for the backup password')
-        p3.fill('#ulpw_w', 'wrong'); p3.click('[data-act=unlock]'); p3.wait_for_timeout(1500)
-        check('Wrong password' in p3.inner_text('#app') or 'كلمة المرور خاطئة' in p3.inner_text('#app'), 'a wrong password is refused')
-        p3.fill('#ulpw_w', 'tulip-42'); p3.click('[data-act=unlock]'); p3.wait_for_timeout(1500)
+        p3.set_input_files('#restorew', bk); p3.wait_for_timeout(400)
         p3.click('[data-act=wrestoreyes]'); p3.wait_for_timeout(500)
-        check(p3.evaluate('S && S.profile.id') == did2 and p3.evaluate('S.events.length') == nev, 'right password: same diary ID and entries restored')
+        check(p3.evaluate('S && S.profile.id') == did2 and p3.evaluate('S.events.length') == nev, 'restored on the first screen: same diary ID and entries')
         c3.close()
         br.close()
     srv.shutdown()
