@@ -10,6 +10,14 @@ from playwright.sync_api import sync_playwright
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP_FILES = ['index.html', 'app.js', 'config.js', 'styles.css', 'manifest.webmanifest', 'sw.js', 'lib', 'fonts', 'icons']
 fails = []
+import re
+NEW = re.search(r"const APP_VERSION = '([\d.]+)'", open(os.path.join(REPO, 'app.js'), encoding='utf-8').read()).group(1)
+
+
+def launch_args():
+    # a test computer may have Chrome at /usr/bin/google-chrome instead of Playwright's own browser
+    exe = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
+    return {'executable_path': exe, 'args': ['--no-sandbox']} if exe else {}
 
 
 def check(cond, what):
@@ -72,7 +80,7 @@ def main():
     url = 'http://127.0.0.1:%d/' % srv.server_address[1]
     errors = []
     with sync_playwright() as p:
-        br = p.chromium.launch()
+        br = p.chromium.launch(**launch_args())
         ctx = br.new_context(viewport={'width': 390, 'height': 844})
         ctx.route('**/*workers.dev*', lambda r: r.abort())
         pg = ctx.new_page()
@@ -109,21 +117,23 @@ def main():
         with pg.expect_navigation():
             pg.click('[data-act=update]')
         wait(pg, "typeof APP_VERSION === 'string' && typeof S !== 'undefined' && S")
-        check(pg.evaluate('APP_VERSION') == '1.0.2', 'app now reports version 1.0.2')
+        check(pg.evaluate('APP_VERSION') == NEW, 'app now reports version ' + NEW)
         after = pg.evaluate("({ id: S.profile.id, n: S.events.length, name: S.profile.name, lang: S.settings.lang || '' })")
         check(after['id'] == before['id'], 'same diary ID after the update (%s)' % after['id'])
         check(after['n'] == before['n'], 'same number of entries after the update')
         check(after['name'] == before['name'], 'nickname kept on the phone')
         cache = pg.evaluate('caches.keys()')
-        check(cache == ['masar-1.0.2'], 'old offline copy removed, only masar-1.0.2 kept (%s)' % cache)
+        check(cache == ['masar-' + NEW], 'old offline copy removed, only masar-%s kept (%s)' % (NEW, cache))
 
-        # 3. pages and files of 1.0.2
+        # 3. pages and files of the new version
         pg.click('[data-tab=me]')
         me = pg.inner_text('#app')
-        check('1.0.2' in me, 'Me & sharing shows version 1.0.2')
+        check(NEW in me, 'Me & sharing shows version ' + NEW)
         ex = pg.evaluate('clinicExport()')
-        check(ex.get('app') == 'Masar 1.0.2' and ex.get('format') == 'movement-diary' and ex.get('version') == 1,
-              'clinic file is movement-diary v1, tagged Masar 1.0.2')
+        check(ex.get('app') == 'Masar ' + NEW and ex.get('format') == 'movement-diary' and ex.get('version') == 2,
+              'clinic file is movement-diary v2, tagged Masar ' + NEW)
+        srcs = set(x for d in ex['days'] for x in d['source'] if x)
+        check(srcs <= {'live', 'carried', 'recall'} and 'live' in srcs, 'entries recorded on the old version read as live / carried (%s)' % sorted(srcs))
         check('Test nickname' not in json.dumps(ex, ensure_ascii=False), 'clinic file carries no nickname')
         plan = pg.evaluate("(S.settings.visit = todayS().slice(0, 8) + '28', pushPlan())")
         check(all(isinstance(x, (int, float)) for x in plan['once']) and len(plan['once']) <= 3 and plan['notif']['v'] == 2,
@@ -133,7 +143,7 @@ def main():
             w = pg.evaluate('document.documentElement.scrollWidth')
             check(w <= 390, 'page "%s" fits a phone width (%d px)' % (tab, w))
 
-        # 4. a fresh install of 1.0.2 in a new browser
+        # 4. a fresh install of the new version in a new browser
         ctx2 = br.new_context(viewport={'width': 390, 'height': 844})
         ctx2.route('**/*workers.dev*', lambda r: r.abort())
         p2 = ctx2.new_page()
@@ -149,7 +159,7 @@ def main():
         p2.wait_for_timeout(600)
         p2.reload()
         wait(p2, "typeof S !== 'undefined' && S")
-        check(p2.evaluate('S.events.length') == 1, 'fresh 1.0.2 diary saves and reopens')
+        check(p2.evaluate('S.events.length') == 1, 'fresh %s diary saves and reopens' % NEW)
         br.close()
     check(not errors, 'no script errors (%s)' % errors[:3])
     srv.shutdown()
