@@ -25,7 +25,7 @@ en:{
   scanT:'Scan the clinic code', scanSub:'At your visit the clinic shows a code with your medicine table. Point the camera at it, or take a photo of it.', scanCam:'Use camera', scanPhoto:'Take a photo of the code', scanStop:'Stop',
   scanNone:'No code found. Hold the phone steady, close enough that the code fills most of the picture.', scanWrong:'This is not a medicine code from the clinic.', scanNoCam:'The camera is not available here. Use “Take a photo of the code” instead.',
   scanOther:'This code was made for diary {a}, but the diary on this phone is {b}. Import it anyway?', scanYes:'Import anyway', scanOk:'Diary number checked',
-  pushT:'Appointment reminder', pushOn:'On. Masar reminds you at 9 AM on each of the 3 days before your visit to record your diary.', pushOffS:'Get one phone reminder at 9 AM on each of the 3 days before your clinic visit, to record your diary. No other alerts are sent.', pushNoVisit:'Add your visit date above so Masar knows when to remind you.', pushNext:'Next reminder: {d}',
+  pushT:'Appointment reminder', pushOn:'On. Masar reminds you at {t} on each of the 3 days before your visit to record your diary.', pushOffS:'Get one phone reminder at {t} on each of the 3 days before your clinic visit, to record your diary. No other alerts are sent.', pushNoVisit:'Add your visit date above so Masar knows when to remind you.', pushNext:'Next reminder: {d}',
   pushInstall:'Add Masar to your Home Screen first. iPhone only sends notifications to apps opened from the Home Screen.', pushDenied:'Notifications are blocked for Masar. Allow them in the phone’s Settings › Notifications › Masar, then come back.',
   pushUnsupported:'This phone or browser cannot receive notifications from Masar.', pushNoSrv:'The reminder service is not set up yet.', pushBtn:'Turn on the reminder', pushTest:'Send a test', pushStop:'Turn off',
   pushSent:'Test sent. It should arrive within a few seconds.', pushFail:'Could not reach the reminder service. Check your internet connection and try again.', pushReady:'Appointment reminder turned on',
@@ -112,7 +112,11 @@ en:{
   wakeBad:'Choose a time before your first entry today ({t}).', wakeNeed:'Choose the time and how you were when you woke.', wakeSaved:'Saved · woke at {t}',
   p_src:'Of the recorded time, {p}% was tapped at the moment, {c}% was carried on from a tap until the next one, and {r}% was filled in later.',
   wsT:'Share of your waking day', wsOff:'OFF', wsOnt:'Troublesome dyskinesia', wsDys:'Any dyskinesia',
-  wsDoc:'For your doctor · MDS-UPDRS 4.3 (time in OFF): {a} · 4.1 (time with dyskinesia): {b}', wsNote:'Counted on full days only. Sleep and empty hours are left out.'
+  wsDoc:'For your doctor · MDS-UPDRS 4.3 (time in OFF): {a} · 4.1 (time with dyskinesia): {b}', wsNote:'Counted on full days only. Sleep and empty hours are left out.',
+  remAt:'Reminder time', remAtSaved:'Reminder time: {t}',
+  bkPwT:'Protect the backup with a password (optional)', bkPw:'Password', bkPw2:'Type it again',
+  bkPwNote:'Write the password down. Without it the backup cannot be opened, by you or by the clinic.', bkPwMis:'The two passwords are not the same.', bkPwShort:'Use at least 4 characters.',
+  bkLocked:'This backup has a password.', bkOpen:'Open backup', bkWrong:'Wrong password, or the file is damaged.', bkSavedPw:'Backup saved with a password'
 },
 ar:{
   hello:'مرحباً', today:'اليوم', meds:'أدويتي', trends:'المتابعة', me:'أنا والمشاركة',
@@ -137,7 +141,7 @@ ar:{
   scanT:'امسح رمز العيادة', scanSub:'في زيارتك تعرض العيادة رمزاً فيه جدول أدويتك. وجّه الكاميرا إليه أو صوّره.', scanCam:'استخدم الكاميرا', scanPhoto:'صوّر الرمز', scanStop:'إيقاف',
   scanNone:'لم يُعثر على رمز. ثبّت الجوال واقترب حتى يملأ الرمز معظم الصورة.', scanWrong:'هذا ليس رمز أدوية من العيادة.', scanNoCam:'الكاميرا غير متاحة هنا. استخدم «صوّر الرمز» بدلاً منها.',
   scanOther:'صُنع هذا الرمز للمذكرة {a}، لكن المذكرة على هذا الجوال هي {b}. هل تريد استيراده على أي حال؟', scanYes:'استورد على أي حال', scanOk:'تم التحقق من رقم المذكرة',
-  pushT:'تذكير الموعد', pushOn:'مفعّل. يذكّرك مسار الساعة 9 صباحاً في كل يوم من الأيام الثلاثة السابقة لموعدك لتسجّل مذكرتك.', pushOffS:'يصلك تذكير واحد على الجوال الساعة 9 صباحاً في كل يوم من الأيام الثلاثة السابقة لموعد العيادة لتسجّل مذكرتك. لا تُرسَل أي تنبيهات أخرى.', pushNoVisit:'أضف تاريخ موعدك أعلاه ليعرف مسار متى يذكّرك.', pushNext:'التذكير القادم: {d}',
+  pushT:'تذكير الموعد', pushOn:'مفعّل. يذكّرك مسار الساعة {t} في كل يوم من الأيام الثلاثة السابقة لموعدك لتسجّل مذكرتك.', pushOffS:'يصلك تذكير واحد على الجوال الساعة {t} في كل يوم من الأيام الثلاثة السابقة لموعد العيادة لتسجّل مذكرتك. لا تُرسَل أي تنبيهات أخرى.', pushNoVisit:'أضف تاريخ موعدك أعلاه ليعرف مسار متى يذكّرك.', pushNext:'التذكير القادم: {d}',
   pushInstall:'أضف مسار إلى الشاشة الرئيسية أولاً. لا يرسل الآيفون الإشعارات إلا للتطبيقات المفتوحة من الشاشة الرئيسية.', pushDenied:'الإشعارات محظورة لمسار. اسمح بها من الإعدادات › الإشعارات › مسار، ثم عد إلى هنا.',
   pushUnsupported:'لا يستطيع هذا الجوال أو المتصفح استقبال إشعارات مسار.', pushNoSrv:'خدمة التذكير لم تُجهَّز بعد.', pushBtn:'فعّل التذكير', pushTest:'إشعار تجريبي', pushStop:'إيقاف',
   pushSent:'تم إرسال الإشعار التجريبي. يفترض أن يصل خلال ثوانٍ.', pushFail:'تعذّر الوصول إلى خدمة التذكير. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.', pushReady:'تم تفعيل تذكير الموعد',
@@ -224,7 +228,11 @@ ar:{
   wakeBad:'اختر وقتاً قبل أول تسجيل لك اليوم ({t}).', wakeNeed:'اختر الوقت وحالتك حين استيقظت.', wakeSaved:'تم الحفظ · استيقظت الساعة {t}',
   p_src:'من الوقت المسجل: {p}٪ ضغطتَه في حينه، و{c}٪ امتدّ من ضغطة إلى التي بعدها، و{r}٪ أكملته لاحقاً.',
   wsT:'نسبتها من ساعات يقظتك', wsOff:'أوف OFF', wsOnt:'حركات تلوّي مزعجة', wsDys:'أي حركات تلوّي',
-  wsDoc:'لطبيبك · MDS-UPDRS 4.3 (وقت الأوف): {a} · 4.1 (وقت حركات التلوّي): {b}', wsNote:'تُحسب من الأيام المكتملة وحدها، ولا تدخل فيها ساعات النوم ولا الساعات الفارغة.'
+  wsDoc:'لطبيبك · MDS-UPDRS 4.3 (وقت الأوف): {a} · 4.1 (وقت حركات التلوّي): {b}', wsNote:'تُحسب من الأيام المكتملة وحدها، ولا تدخل فيها ساعات النوم ولا الساعات الفارغة.',
+  remAt:'وقت التذكير', remAtSaved:'وقت التذكير: {t}',
+  bkPwT:'احمِ النسخة بكلمة مرور (اختياري)', bkPw:'كلمة المرور', bkPw2:'اكتبها مرة أخرى',
+  bkPwNote:'اكتب كلمة المرور على ورقة؛ فلا تُفتح النسخة بدونها، لا عندك ولا عند العيادة.', bkPwMis:'كلمتا المرور غير متطابقتين.', bkPwShort:'اكتب 4 أحرف على الأقل.',
+  bkLocked:'هذه النسخة محمية بكلمة مرور.', bkOpen:'افتح النسخة', bkWrong:'كلمة المرور خاطئة، أو الملف تالف.', bkSavedPw:'حُفظت النسخة بكلمة مرور'
 }};
 const STATES = ['sleep','off','on','onm','ont'];
 const TAGS = ['pain','tremor','freeze'];
@@ -235,7 +243,7 @@ const DAY = 864e5, SLOT = 18e5, MIN = 6e4;
    - AES-GCM 256 key generated on the phone, non-extractable, kept in the same database.
    - Every change is written in a single transaction (all or nothing), debounced, and flushed when the app goes to the background.
    - navigator.storage.persist() asks the phone not to clear the data automatically. */
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const DB_NAME = 'masar', STORE = 'kv';
 let S = null, memOnly = false, db = null, cKey = null, encOK = false, saveT = 0;
 const store = { persisted:false, canPersist:!!(navigator.storage && navigator.storage.persist) };
@@ -448,16 +456,17 @@ function checkins(){
 }
 
 /* ================= appointment reminder (Web Push) =================
-   The only phone alert Masar sends: one reminder at 9 AM on each diary day before the clinic visit
+   The only phone alert Masar sends: one reminder (9 AM unless the patient picks another time, since 1.0.5) on each diary day before the clinic visit
    (the 3 days before the visit date, or the 3 days started from "Is your appointment soon?").
    Doses and "how do you feel" check-ins are shown inside the app only, never as phone alerts.
    iPhone home-screen apps cannot schedule their own alerts, so Masar's reminder service (Cloudflare Worker)
    sends an empty push at each reminder time. The service gets only: a random install ID, the phone's push
    address and the reminder times. The installed app's sw.js writes the notification text from the 'notif'
    record kept on the phone. In this preview (no service worker) the buttons only show the flow. */
-const REMIND_AT = 9 * 60;   /* minutes after midnight, local time */
+const REMIND_AT = 9 * 60;   /* default, minutes after midnight, local time */
+const remindAt = () => { const v = S && S.settings && S.settings.remindAt; return Number.isInteger(v) && v >= 0 && v < 1440 ? v : REMIND_AT; };
 /* PROTO_VERSION: the Masar web-app version this prototype matches. Bump it when a new app version is built from here. */
-const PROTO_VERSION = '1.0.4';
+const PROTO_VERSION = '1.0.5';
 const PUSH_URL = (typeof MASAR_PUSH_URL === 'string' ? MASAR_PUSH_URL : '').trim();   /* set in config.js */
 const VAPID_PUBLIC = 'BEz7oa4IHzImCTh1yy4MsIOqaMOk_Qt4CAeO8BLVqvGgEaEIFpmicx77Ik_Pd3xGyxlMRpm6Ub86jpGX7bZGzoc';
 const IS_APP = !!document.querySelector('link[rel="manifest"]');
@@ -479,7 +488,7 @@ function remindDays(){
   const v = S.settings.visit, r = S.settings.rec, td = todayS(), set = {};
   if (v) for (let i = 3; i >= 1; i--) set[addDays(v, -i)] = 1;
   if (r && r.start) for (let i = 0; i < 3; i++) set[addDays(r.start, i)] = 1;
-  return Object.keys(set).filter(d => d >= td).sort().map(d => ({ day: d, ms: dayStart(d) + REMIND_AT * MIN })).filter(x => x.ms > Date.now() + 60e3).slice(0, 12);
+  return Object.keys(set).filter(d => d >= td).sort().map(d => ({ day: d, ms: dayStart(d) + remindAt() * MIN })).filter(x => x.ms > Date.now() + 60e3).slice(0, 12);
 }
 function pushPlan(){
   const days = remindDays(), once = days.map(x => x.ms);
@@ -540,12 +549,13 @@ async function pushTest(){
 const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 function pushBoxHTML(){
   const st = pushState(), on = st === 'on', warn = st === 'denied' || st === 'install' || st === 'unsupported' || st === 'nosrv';
-  const msg = { on: t('pushOn'), off: t('pushOffS'), install: t('pushInstall'), denied: t('pushDenied'), unsupported: t('pushUnsupported'), nosrv: t('pushNoSrv') }[st];
+  const msg = { on: t('pushOn', { t: fmtTime(remindAt()) }), off: t('pushOffS', { t: fmtTime(remindAt()) }), install: t('pushInstall'), denied: t('pushDenied'), unsupported: t('pushUnsupported'), nosrv: t('pushNoSrv') }[st];
   const nx = remindDays()[0];
-  const next = on ? '<p class="small" style="margin:0;color:' + (nx ? 'var(--ink)' : '#f6e04b') + '">' + (nx ? t('pushNext', { d: esc(fmtDate(nx.day, { weekday:'long', day:'numeric', month:'long' })) + ' · ' + fmtTime(REMIND_AT) }) : t('pushNoVisit')) + '</p>' : '';
+  const next = on ? '<p class="small" style="margin:0;color:' + (nx ? 'var(--ink)' : '#f6e04b') + '">' + (nx ? t('pushNext', { d: esc(fmtDate(nx.day, { weekday:'long', day:'numeric', month:'long' })) + ' · ' + fmtTime(remindAt()) }) : t('pushNoVisit')) + '</p>' : '';
+  const at = remindAt(), setAt = st === 'on' || st === 'off' ? '<label class="field" style="flex-direction:row;align-items:center;gap:10px"><span>' + t('remAt') + '</span><input class="inp" type="time" id="remat" dir="ltr" style="max-width:9rem" value="' + pad(Math.floor(at / 60)) + ':' + pad(at % 60) + '"></label>' : '';
   return '<div class="pushbox"><div class="pstat' + (on ? ' on' : warn ? ' warn' : '') + '"><span class="bell">' + BELL + '</span><div><b>' + t('pushT') + '</b><span>' + (on ? '✓ ' : '') + msg + '</span></div></div>' + next +
     '<div class="row">' + (on ? '<button class="btn pri" type="button" data-act="pushtest">' + t('pushTest') + '</button><button class="btn" type="button" data-act="pushoff">' + t('pushStop') + '</button>'
-      : st === 'off' ? '<button class="btn pri" type="button" data-act="pushon">' + t('pushBtn') + '</button>' : '') + '</div>' +
+      : st === 'off' ? '<button class="btn pri" type="button" data-act="pushon">' + t('pushBtn') + '</button>' : '') + '</div>' + setAt +
     '<p class="muted small" style="margin:0">' + t('pushPrivacy') + (IS_APP ? '' : '<br>' + t('pushPreviewNote')) + '</p></div>';
 }
 function dueCheckin(){
@@ -704,7 +714,9 @@ function clinicCSV(){
     d.doses_taken.forEach(e => rows.push([x.id, d.date, e.time, 'dose_taken', e.column || '', 'live', e.after_midnight ? 'after midnight' : '']));
     d.doses_skipped.forEach(e => rows.push([x.id, d.date, e.time, 'dose_skipped', e.column || '', 'live', e.after_midnight ? 'after midnight' : '']));
   });
-  return rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  /* a cell that starts with = + - or @ could run as a formula in a spreadsheet: keep it as text */
+  const cell = v => { let s = String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  return rows.map(r => r.map(cell).join(',')).join('\r\n');
 }
 
 /* ================= UI state ================= */
@@ -765,8 +777,31 @@ function welcomeHTML(){
 function restoreWHTML(){
   let h = '<label class="btn" style="display:inline-flex;align-items:center;align-self:flex-start;cursor:pointer">' + t('haveDiary') + '<input type="file" accept=".json,application/json" id="restorew" hidden></label>';
   if (ui.wErr) h += '<p class="err" role="alert" style="margin:0">' + esc(ui.wErr) + '</p>';
+  if (ui.locked && ui.locked.where === 'w') h += lockedHTML('w');
   if (ui.wRestore) { const r = ui.wRestore, bd = (r.settings && r.settings.lastBackup) || ''; h += '<div class="confirm" style="border-color:var(--accent)"><span>' + esc(t('wRestoreSure', { id: '\u2066' + r.profile.id.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') + '\u2069', d: bd ? fmtDate(bd, { day:'numeric', month:'long', year:'numeric' }) : '—' })) + '</span><div class="row"><button class="btn pri" type="button" data-act="wrestoreyes">' + t('restoreYes') + '</button><button class="btn" type="button" data-act="wrestoreno">' + t('cancel') + '</button></div></div>'; }
   return h;
+}
+/* optional backup password (1.0.5): PBKDF2-SHA-256 (310,000 rounds) -> AES-GCM 256; the password is never stored */
+const B64 = { to: u => { let s = ''; u.forEach(x => s += String.fromCharCode(x)); return btoa(s); }, from: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+async function pwKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt, iterations:iter }, base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+}
+async function lockBackup(txt, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 310000;
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await pwKey(pw, salt, iter), new TextEncoder().encode(txt)));
+  return JSON.stringify({ format:'movement-diary-backup-locked', v:1, app:'Masar ' + APP_VERSION, kdf:{ name:'PBKDF2', hash:'SHA-256', iter, salt:B64.to(salt) }, iv:B64.to(iv), data:B64.to(data) });
+}
+const isLocked = txt => { try { const d = JSON.parse(txt); return d && d.format === 'movement-diary-backup-locked'; } catch (e) { return false; } };
+async function unlockBackup(txt, pw){
+  const d = JSON.parse(txt), k = d.kdf || {};
+  const iter = Math.min(5e6, Math.max(1e4, +k.iter || 310000));
+  const raw = await crypto.subtle.decrypt({ name:'AES-GCM', iv:B64.from(d.iv) }, await pwKey(pw, B64.from(k.salt), iter), B64.from(d.data));
+  return new TextDecoder().decode(raw);
+}
+function lockedHTML(where){
+  return '<div class="confirm" style="border-color:var(--accent)"><span>' + t('bkLocked') + '</span><input class="inp" type="password" id="ulpw_' + where + '" autocomplete="off" aria-label="' + esc(t('bkPw')) + '" placeholder="' + esc(t('bkPw')) + '">' +
+    (ui.ulErr ? '<span class="err">' + esc(ui.ulErr) + '</span>' : '') + '<div class="row"><button class="btn pri" type="button" data-act="unlock" data-where="' + where + '">' + t('bkOpen') + '</button><button class="btn" type="button" data-act="unlockno">' + t('cancel') + '</button></div></div>';
 }
 /* a backup file -> diary state, or throws */
 function readBackup(txt){
@@ -1061,6 +1096,9 @@ function meHTML(){
     '<li>' + (store.persisted ? ok + '<span>' + t('dataKeep') : no + '<span>' + t('dataKeepNo') + (isStandalone() ? '' : ' <button class="btn ghost sm" type="button" data-tab="install" style="min-height:0;padding:0">' + t('instHow') + '</button>')) + '</span></li>' +
     '<li>' + (S.settings.lastBackup ? ok : no) + '<span>' + t('lastBk') + ': ' + (S.settings.lastBackup ? esc(fmtDate(S.settings.lastBackup, { day:'numeric', month:'long', year:'numeric' })) : t('never')) + '</span></li></ul></section>';
   h += sepr('#ef4a2e', 'backup') + '<div class="sec tabs" style="--c:#ef4a2e"><div class="acts2"><button class="atile" type="button" data-act="backup">' + IC.save + '<span>' + t('saveBackup') + '</span></button><label class="atile">' + IC.restore + '<span>' + t('restore') + '</span><input type="file" accept=".json,application/json" id="restorein" hidden></label></div><p class="hint">' + t('backupSub') + '</p>' +
+    '<details class="more"' + (ui.bkErr ? ' open' : '') + '><summary>' + t('bkPwT') + '</summary><div class="in"><input class="inp" type="password" id="bkpw" autocomplete="new-password" placeholder="' + esc(t('bkPw')) + '" aria-label="' + esc(t('bkPw')) + '"><input class="inp" type="password" id="bkpw2" autocomplete="new-password" placeholder="' + esc(t('bkPw2')) + '" aria-label="' + esc(t('bkPw2')) + '">' +
+      (ui.bkErr ? '<span class="err">' + esc(ui.bkErr) + '</span>' : '') + '<p class="muted small" style="margin:0">' + t('bkPwNote') + '</p></div></details>' +
+    (ui.locked && ui.locked.where === 'me' ? lockedHTML('me') : '') +
     (ui.pendingRestore ? '<div class="confirm"><span>' + t('restoreSure') + '</span><div class="row"><button class="btn danger" type="button" data-act="restoreyes">' + t('restoreYes') + '</button><button class="btn" type="button" data-act="restoreno">' + t('cancel') + '</button></div></div>' : '') + '</div>';
   h += sepr('#6f86b0', 'settings') + '<section class="slist sec tab" style="--c:#6f86b0"><label class="srow"><span>' + t('name') + '</span><input class="inp" id="nm" maxlength="30" value="' + esc(p.name) + '" autocomplete="off"></label>' +
     '<div class="srow"><span>' + t('lang') + '</span><div class="seg" role="group" style="align-self:flex-start"><button type="button" data-lang="en" aria-pressed="' + (L() === 'en') + '">English</button><button type="button" data-lang="ar" aria-pressed="' + (L() === 'ar') + '">العربية</button></div></div>' +
@@ -1136,6 +1174,14 @@ document.addEventListener('click', async e => {
   if (d.act === 'begin') { const nm = ($('#w_name') || {}).value || ''; S = fresh(S0lang); S.profile.name = nm.trim(); migrate(); await flush(); protect().then(() => { if (ui.tab === 'me') render(); }); ui.tab = 'today'; render(); return; }
   if (d.act === 'example') { S = demoData(); migrate(); ui.tab = 'today'; render(); return; }
   if (d.act === 'wrestoreno') { ui.wRestore = null; render(); return; }
+  if (d.act === 'unlockno') { ui.locked = null; ui.ulErr = ''; render(); return; }
+  if (d.act === 'unlock' && ui.locked) {
+    const pw = ($('#ulpw_' + ui.locked.where) || {}).value || '', lk = ui.locked;
+    let st; try { st = readBackup(await unlockBackup(lk.txt, pw)); } catch (x) { ui.ulErr = t('bkWrong'); render(); return; }
+    ui.locked = null; ui.ulErr = '';
+    if (lk.where === 'w' && !S) ui.wRestore = st; else if (S && !S.demo) { ui.pendingHadPush = !!(st.settings && st.settings.push); ui.pendingRestore = st; }
+    render(); return;
+  }
   if (d.act === 'wrestoreyes' && ui.wRestore && !S) {
     S = ui.wRestore; ui.wRestore = null; ui.wErr = ''; migrate();
     delete S.settings.push; S.settings.remAgain = true; S.settings.idNote = false;   /* a new install has its own phone address */
@@ -1188,7 +1234,16 @@ document.addEventListener('click', async e => {
     case 'copyid': try { await navigator.clipboard.writeText(S.profile.id); toast(t('copied')); } catch (x) { const r = document.createRange(), el = document.querySelector('.bigid'); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } break;
     case 'sharejson': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.json', JSON.stringify(clinicExport(), null, 1), 'application/json'); break;
     case 'sharecsv': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.csv', '\ufeff' + clinicCSV(), 'text/csv'); break;
-    case 'backup': if (S.demo) break; if (await saveFile('masar-backup-' + todayS() + '.json', JSON.stringify(Object.assign({ format:'movement-diary-backup', app:'Masar ' + APP_VERSION }, S, { settings:Object.assign({}, S.settings, { lastBackup:todayS() }) })), 'application/json')) { S.settings.lastBackup = todayS(); S.settings.bkSnooze = ''; save(); render(); } break;
+    case 'backup': {
+      if (S.demo) break;
+      const pw = ($('#bkpw') || {}).value || '', pw2 = ($('#bkpw2') || {}).value || '';
+      ui.bkErr = pw || pw2 ? (pw !== pw2 ? t('bkPwMis') : pw.length < 4 ? t('bkPwShort') : '') : '';
+      if (ui.bkErr) { render(); break; }
+      let txt = JSON.stringify(Object.assign({ format:'movement-diary-backup', app:'Masar ' + APP_VERSION }, S, { settings:Object.assign({}, S.settings, { lastBackup:todayS() }) }));
+      if (pw) txt = await lockBackup(txt, pw);
+      if (await saveFile('masar-backup-' + todayS() + (pw ? '-locked' : '') + '.json', txt, 'application/json')) { S.settings.lastBackup = todayS(); S.settings.bkSnooze = ''; save(); if (pw) toast(t('bkSavedPw')); render(); }
+      break;
+    }
     case 'bklater': S.settings.bkSnooze = addDays(todayS(), 7); save(); render(); break;
     case 'remagain': S.settings.remAgain = false; save(); ui.tab = 'me'; render(); scrollTo(0, 0); break;
     case 'remagainok': S.settings.remAgain = false; save(); render(); break;
@@ -1212,13 +1267,14 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const el = e.target;
-  if (el.id === 'restorew' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.wErr = ''; ui.wRestore = null; try { ui.wRestore = readBackup(await f.text()); } catch (x) { ui.wErr = t('notBackup'); } render(); return; }
+  if (el.id === 'restorew' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.wErr = ''; ui.wRestore = null; ui.locked = null; ui.ulErr = ''; const txt = await f.text(); if (isLocked(txt)) { ui.locked = { where:'w', txt }; render(); return; } try { ui.wRestore = readBackup(txt); } catch (x) { ui.wErr = t('notBackup'); } render(); return; }
   if (!S) return;
   if (el.id === 'medfile' && el.files[0]) { const f = el.files[0]; el.value = ''; importMeds(await f.text()); }
   if (el.id === 'scanphoto' && el.files[0]) { const f = el.files[0]; el.value = ''; try { await scanGot(await MasarLink.scanImage(f)); } catch (x) { ui.scanMsg = t('scanNone'); render(); } }
   if (el.id === 'photoin' && el.files[0] && photoFor) { try { S.photos[photoFor] = await resizeImage(el.files[0]); save(); render(); } catch (x) {} }
-  if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; try { if (S.demo) throw 0; const d = readBackup(await f.text()); ui.pendingHadPush = !!(d.settings && d.settings.push); ui.pendingRestore = d; render(); } catch (x) { toast(t('notBackup')); } }
+  if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.locked = null; ui.ulErr = ''; try { if (S.demo) throw 0; const txt = await f.text(); if (isLocked(txt)) { ui.locked = { where:'me', txt }; render(); return; } const d = readBackup(txt); ui.pendingHadPush = !!(d.settings && d.settings.push); ui.pendingRestore = d; render(); } catch (x) { toast(t('notBackup')); } }
   if (el.id === 'remDose' || el.id === 'remCheck') { S.settings[el.id] = el.checked; save(); }
+  if (el.id === 'remat' && /^\d\d:\d\d$/.test(el.value)) { const v = +el.value.slice(0, 2) * 60 + +el.value.slice(3, 5); if (v !== remindAt()) { S.settings.remindAt = v; save(); toast(t('remAtSaved', { t: fmtTime(v) })); render(); pushSyncSoon(); } }
   if (el.dataset.coltime != null && el.value) { const [h, m] = el.value.split(':').map(Number); S.meds.times[+el.dataset.coltime] = h * 60 + m; save(); render(); }
 });
 document.addEventListener('input', e => { if (S && e.target.id === 'nm') { S.profile.name = e.target.value.trim(); save(); } if (e.target.id === 'wk_t') ui.wakeT = e.target.value; });
@@ -1257,12 +1313,21 @@ setInterval(() => { if (!S || ui.tab !== 'today' || document.activeElement.match
 
 /* ================= service worker (offline + updates) ================= */
 let swWaiting = null;
+/* Since 1.0.5 a new version found while the app is opening (within 20 s, before the first tap) is put in at once:
+   the diary is saved first and the app reopens on the new version. Later in a session the "Update now" bar appears.
+   Coming back to the app from the background counts as opening it. */
+let launchAt = Date.now(), touched = false;
+addEventListener('pointerdown', () => { touched = true; }, true);
+addEventListener('keydown', () => { touched = true; }, true);
+const atLaunch = () => !touched && Date.now() - launchAt < 20000 && ui.tab !== 'paint';
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const show = w => { swWaiting = w; ui.update = true; if (S) render(); };
+    const show = w => { swWaiting = w; if (atLaunch()) { w.postMessage('skipWaiting'); return; } ui.update = true; if (S) render(); };
     if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); }); });
     setInterval(() => reg.update().catch(() => {}), 6 * 3600e3);
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { launchAt = Date.now(); touched = false; if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting); else reg.update().catch(() => {}); } });
   }).catch(() => {});
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', async () => { if (reloaded) return; reloaded = true; await flush(); location.reload(); });
