@@ -1,7 +1,7 @@
 /* Masar service worker: keeps the app working offline and shows reminder notifications.
    It caches only the app's own files. Diary data is never sent anywhere; it stays in IndexedDB on the phone.
    To publish an update: change VERSION below (and APP_VERSION in app.js), then upload all files. */
-const VERSION = 'masar-1.0.3';
+const VERSION = 'masar-1.0.4';
 const FILES = ['./', 'index.html', 'app.js', 'config.js', 'styles.css', 'manifest.webmanifest',
   'lib/qrcode.js', 'lib/jsqr.js', 'lib/masar-link.js', 'fonts/readex-pro.woff', 'fonts/comfortaa-masar.woff',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/badge-96.png'];
