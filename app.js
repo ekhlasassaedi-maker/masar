@@ -103,7 +103,14 @@ en:{
   g_medsH:'Medicines', g_meds:'Your clinic gives you a file with your medicine table. Open Medicines and choose that file. Your doses then appear by time of day. Tap the pill picture to take a photo of your own tablet.',
   g_trH:'Trends', g_tr:'See your good and bad times day by day, and how you feel at each time after a dose. Show this page to your doctor at your visit.',
   g_shH:'Sharing with your clinic', g_sh:'Your clinic sees only your diary number, never your name. Under Me & sharing, tap “Save clinic file” and send it to your clinic.',
-  g_bk:'Your diary is kept on this phone only. Save a backup now and then.'
+  g_bk:'Your diary is kept on this phone only. Save a backup now and then.',
+  haveDiary:'I already have a diary – restore my backup', wRestoreSure:'Restore the diary {id}, backed up on {d}? Masar opens it with its own diary ID; no new diary is made.',
+  notBackup:'This is not a Masar backup.', remAgainT:'Your diary is back', remAgain:'Turn the appointment reminder on again under Me & sharing. A new install needs it switched on once more.',
+  remAgainBtn:'Open Me & sharing', gotIt:'Got it',
+  idNoteT:'Write down your diary ID', idNote:'Your diary ID is {id}. Write it on paper, and save a backup now and then. If you change phones, the backup brings your diary back with the same ID.', idNoted:'I wrote it down',
+  wakeT:'When did you wake up today?', wakeHow:'How were you when you woke?', wakeSave:'Save', wakeSkip:'Skip today',
+  wakeBad:'Choose a time before your first entry today ({t}).', wakeNeed:'Choose the time and how you were when you woke.', wakeSaved:'Saved · woke at {t}',
+  p_src:'Of the recorded time, {p}% was tapped at the moment, {c}% was carried on from a tap until the next one, and {r}% was filled in later.'
 },
 ar:{
   hello:'مرحباً', today:'اليوم', meds:'أدويتي', trends:'المتابعة', me:'أنا والمشاركة',
@@ -206,7 +213,14 @@ ar:{
   g_medsH:'أدويتي', g_meds:'تعطيك العيادة ملفاً فيه جدول أدويتك. افتح «أدويتي» واختر الملف، فتظهر جرعاتك حسب أوقات اليوم. اضغط على صورة الحبة لتصوير حبتك.',
   g_trH:'المتابعة', g_tr:'شاهد أوقاتك الجيدة والصعبة يوماً بيوم، وكيف تشعر في كل وقت بعد الجرعة. اعرض هذه الصفحة على طبيبك في الموعد.',
   g_shH:'المشاركة مع العيادة', g_sh:'ترى العيادة رقم مذكرتك فقط وليس اسمك. في «أنا والمشاركة» اضغط «احفظ ملف العيادة» وأرسله إلى عيادتك.',
-  g_bk:'مذكرتك محفوظة على هذا الجوال فقط. احفظ نسخة احتياطية من حين لآخر.'
+  g_bk:'مذكرتك محفوظة على هذا الجوال فقط. احفظ نسخة احتياطية من حين لآخر.',
+  haveDiary:'لدي مذكرة – استعادة نسختي الاحتياطية', wRestoreSure:'هل تستعيد المذكرة رقم {id} المحفوظة يوم {d}؟ يفتحها مسار برقمها نفسه، ولا ينشئ مذكرة جديدة.',
+  notBackup:'هذا الملف ليس نسخة احتياطية من مسار.', remAgainT:'عادت مذكرتك', remAgain:'شغّل تذكير الموعد مرة أخرى من صفحة «أنا والمشاركة»، فالتثبيت الجديد يحتاج تشغيله من جديد.',
+  remAgainBtn:'افتح «أنا والمشاركة»', gotIt:'حسناً',
+  idNoteT:'اكتب رقم مذكرتك', idNote:'رقم مذكرتك {id}. اكتبه على ورقة، واحفظ نسخة احتياطية من حين لآخر؛ فإن غيّرت جوالك أعادت النسخةُ مذكرتك بالرقم نفسه.', idNoted:'كتبته',
+  wakeT:'متى استيقظت اليوم؟', wakeHow:'كيف كانت حالتك حين استيقظت؟', wakeSave:'احفظ', wakeSkip:'تخطَّ اليوم',
+  wakeBad:'اختر وقتاً قبل أول تسجيل لك اليوم ({t}).', wakeNeed:'اختر الوقت وحالتك حين استيقظت.', wakeSaved:'تم الحفظ · استيقظت الساعة {t}',
+  p_src:'من الوقت المسجل: {p}٪ ضغطتَه في حينه، و{c}٪ امتدّ من ضغطة إلى التي بعدها، و{r}٪ أكملته لاحقاً.'
 }};
 const STATES = ['sleep','off','on','onm','ont'];
 const TAGS = ['pain','tremor','freeze'];
@@ -217,7 +231,7 @@ const DAY = 864e5, SLOT = 18e5, MIN = 6e4;
    - AES-GCM 256 key generated on the phone, non-extractable, kept in the same database.
    - Every change is written in a single transaction (all or nothing), debounced, and flushed when the app goes to the background.
    - navigator.storage.persist() asks the phone not to clear the data automatically. */
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const DB_NAME = 'masar', STORE = 'kv';
 let S = null, memOnly = false, db = null, cKey = null, encOK = false, saveT = 0;
 const store = { persisted:false, canPersist:!!(navigator.storage && navigator.storage.persist) };
@@ -308,7 +322,7 @@ function rid10(){
   let s = String(1 + a[0] % 9); for (let i = 1; i < 10; i++) s += a[i] % 10;
   return s;
 }
-function fresh(lang){ return { v:1, demo:false, profile:{ name:'', lang:lang || 'en', id:rid10(), created:todayS() }, meds:null, photos:{}, settings:{ remDose:true, remCheck:true, visit:'', hard:{}, rec:null, nudge:{ next:addDays(todayS(), 30) } }, events:[], paint:{} }; }
+function fresh(lang){ return { v:1, demo:false, profile:{ name:'', lang:lang || 'en', id:rid10(), created:todayS() }, meds:null, photos:{}, settings:{ remDose:true, remCheck:true, visit:'', hard:{}, rec:null, nudge:{ next:addDays(todayS(), 30) }, idNote:true, wake:{} }, events:[], paint:{} }; }
 const sortEv = () => S.events.sort((a, b) => a.ts - b.ts);
 function addEvent(e){ S.events.push(e); sortEv(); save(); }
 
@@ -324,8 +338,12 @@ function doseSlots(){
   return out.sort((a, b) => (a.time == null ? 9999 : a.time) - (b.time == null ? 9999 : b.time));
 }
 
-/* half-hour slots for a day: live taps carry forward (3 h, sleep 10 h); painted cells override */
+/* half-hour slots for a day: live taps carry forward (3 h, sleep 10 h; since 1.0.3 a tap on a diary day carries 2 h);
+   painted cells override. Source of each slot: 'live' = the half-hour in which the patient tapped, 'carried' = filled
+   from the last tap until the next one, 'recall' = painted later, or the "When did you wake up?" answer. */
 const carryOf = s => s === 'sleep' ? 10 * 60 * MIN : 3 * 60 * MIN;
+const carryMs = e => e.carry ? e.carry * MIN : carryOf(e.s);
+const DIARY_CARRY = 120;   /* minutes a tap carries on a diary day (not Asleep) */
 function deriveDay(ds){
   const base = dayStart(ds), slots = new Array(48).fill(null), src = new Array(48).fill(null), tags = new Array(48).fill(null);
   const ev = S.events.filter(e => e.k === 's' && e.ts < base + DAY && e.ts > base - 11 * 3600e3);
@@ -334,7 +352,7 @@ function deriveDay(ds){
     const st = base + i * SLOT, en = st + SLOT;
     while (p + 1 < ev.length && ev[p + 1].ts < en) p++;
     const e = ev[p];
-    if (e && st - e.ts < carryOf(e.s)) { slots[i] = e.s; src[i] = 'live'; tags[i] = e.tags && e.tags.length ? e.tags : null; }
+    if (e && st - e.ts < carryMs(e)) { slots[i] = e.s; src[i] = e.ts >= st ? (e.src === 'wake' ? 'recall' : 'live') : 'carried'; tags[i] = e.tags && e.tags.length ? e.tags : null; }
   }
   const pt = S.paint[ds] || {};
   Object.keys(pt).forEach(k => { const i = +k; if (pt[k] === 'x') { slots[i] = null; src[i] = null; tags[i] = null; } else { slots[i] = pt[k]; src[i] = 'recall'; } });
@@ -348,7 +366,7 @@ const sameSlot = (e, d) => e.head != null ? (e.head === d.head && (e.at == null 
 const colHead = e => e.head != null ? e.head : (S.meds && S.meds.columns ? S.meds.columns[e.col] : null);
 function currentState(){
   const now = Date.now();
-  for (let i = S.events.length - 1; i >= 0; i--) { const e = S.events[i]; if (e.k !== 's') continue; return (now - e.ts < carryOf(e.s)) ? e : null; }
+  for (let i = S.events.length - 1; i >= 0; i--) { const e = S.events[i]; if (e.k !== 's') continue; return (now - e.ts < carryMs(e)) ? e : null; }
   return null;
 }
 
@@ -366,6 +384,7 @@ function migrate(){
   if (!Array.isArray(S.events)) S.events = []; if (!S.paint || typeof S.paint !== 'object') S.paint = {}; if (!S.photos || typeof S.photos !== 'object') S.photos = {};
   const st = S.settings = S.settings || {}; st.hard = st.hard || {};
   if (!st.nudge) st.nudge = { next: addDays((S.profile && S.profile.created) || todayS(), 30) };
+  if (!st.wake || typeof st.wake !== 'object') st.wake = {};
 }
 function nudgeDue(){
   const st = S.settings; if (mode().k === 'visit') return false;
@@ -398,6 +417,14 @@ function backupDue(){
   return st.lastBackup <= addDays(td, -14);
 }
 const diaryDay = () => { const m = mode(); return m.k === 'visit' || m.k === 'hard'; };
+/* "When did you wake up?": asked on diary days only, after the first tap of the morning (4 AM to 2 PM) */
+function firstTapToday(){ const b = dayStart(todayS()); return S.events.find(e => e.k === 's' && e.src !== 'wake' && e.s !== 'sleep' && e.ts >= b + 4 * 3600e3 && e.ts < b + DAY); }
+function wakeDue(){
+  if (!S || S.demo || !diaryDay()) return false;
+  const td = todayS(), h = (Date.now() - dayStart(td)) / 3600e3;
+  if (h < 4 || h >= 14 || (S.settings.wake || {})[td] != null) return false;
+  return !!firstTapToday();
+}
 
 /* dose-anchored check-ins: at dose, ~60 min after, 30 min before next */
 function checkins(){
@@ -420,7 +447,7 @@ function checkins(){
    record kept on the phone. In this preview (no service worker) the buttons only show the flow. */
 const REMIND_AT = 9 * 60;   /* minutes after midnight, local time */
 /* PROTO_VERSION: the Masar web-app version this prototype matches. Bump it when a new app version is built from here. */
-const PROTO_VERSION = '1.0.2';
+const PROTO_VERSION = '1.0.3';
 const PUSH_URL = (typeof MASAR_PUSH_URL === 'string' ? MASAR_PUSH_URL : '').trim();   /* set in config.js */
 const VAPID_PUBLIC = 'BEz7oa4IHzImCTh1yy4MsIOqaMOk_Qt4CAeO8BLVqvGgEaEIFpmicx77Ik_Pd3xGyxlMRpm6Ub86jpGX7bZGzoc';
 const IS_APP = !!document.querySelector('link[rel="manifest"]');
@@ -528,7 +555,7 @@ function dueCheckin(){
 function rangeDays(n){ const td = todayS(), a = []; for (let i = n - 1; i >= 0; i--) a.push(addDays(td, -i)); return a; }
 function analyse(n){
   const days = rangeDays(n).map(ds => Object.assign({ ds }, deriveDay(ds), { doses:dosesOn(ds) }));
-  let rec = 0, live = 0, cnt = { sleep:0, off:0, on:0, onm:0, ont:0 }, nDays = 0, pain = 0;
+  let rec = 0, live = 0, carried = 0, cnt = { sleep:0, off:0, on:0, onm:0, ont:0 }, nDays = 0, pain = 0;
   const bins = Array.from({ length:9 }, () => ({ n:0, off:0, on:0, onm:0, ont:0 }));
   const allDoses = S.events.filter(e => e.k === 'dose').map(e => e.ts);
   days.forEach(d => {
@@ -536,7 +563,7 @@ function analyse(n){
     if (full) nDays++;
     const base = dayStart(d.ds);
     d.slots.forEach((s, i) => {
-      if (!s) return; rec++; if (d.src[i] === 'live') live++; if (full) cnt[s]++;
+      if (!s) return; rec++; if (d.src[i] === 'live') live++; else if (d.src[i] === 'carried') carried++; if (full) cnt[s]++;
       if (s === 'sleep') return;
       const mid = base + i * SLOT + SLOT / 2;
       let last = null; for (let k = allDoses.length - 1; k >= 0; k--) if (allDoses[k] <= mid) { last = allDoses[k]; break; }
@@ -546,7 +573,7 @@ function analyse(n){
     let prev = null; d.slots.forEach((s, i) => { if (s === 'off' && prev !== 'off' && d.tags[i] && d.tags[i].indexOf('pain') >= 0) pain++; prev = s; });
   });
   const perDay = k => nDays ? cnt[k] / 2 / nDays : 0;
-  return { days, nDays, rec, live, cnt, bins, pain, avg:{ off:perDay('off'), ont:perDay('ont'), on:perDay('on') + perDay('onm') } };
+  return { days, nDays, rec, live, carried, cnt, bins, pain, avg:{ off:perDay('off'), ont:perDay('ont'), on:perDay('on') + perDay('onm') } };
 }
 function hoursText(m){
   const h = Math.floor(m / 60), half = m % 60 >= 30;
@@ -568,7 +595,7 @@ function patternNotes(A){
     else if (dy[0] >= 0.15 && dy.slice(5).some(v => v >= 0.15) && mid < 0.1) notes.push(t('p_dip'));
   }
   if (A.pain) notes.push(t('p_pain', { n:A.pain }));
-  if (A.rec) notes.push(t('p_live', { p: Math.round(100 * A.live / A.rec) }));
+  if (A.rec) { const p = Math.round(100 * A.live / A.rec), c = Math.round(100 * A.carried / A.rec); notes.push(t('p_src', { p, c, r: Math.max(0, 100 - p - c) })); }
   return notes;
 }
 
@@ -639,10 +666,12 @@ function firstDay(){
 function clinicExport(){
   const n = Math.min(3650, Math.round((dayStart(todayS()) - dayStart(firstDay())) / DAY) + 1);
   const A = analyse(n);
-  return { format:'movement-diary', version:1, app:'Masar ' + APP_VERSION, id:S.profile.id, exported:new Date().toISOString(), resolution_min:30,
+  const woke = ds => { const w = (S.settings.wake || {})[ds]; return typeof w === 'number' ? fmt24(w) : null; };
+  return { format:'movement-diary', version:2, app:'Masar ' + APP_VERSION, id:S.profile.id, exported:new Date().toISOString(), resolution_min:30,
     states:{ sleep:'Asleep', off:'OFF', on:'ON without dyskinesia', onm:'ON with non-troublesome dyskinesia', ont:'ON with troublesome dyskinesia' },
+    sources:{ live:'tapped in that half-hour', carried:'carried on from the last tap until the next one', recall:'filled in later' },
     medication_table: S.meds ? { issued:S.meds.issued, columns:S.meds.columns, times:doseSlots().map(d => ({ column:d.head, time:d.time == null ? null : fmt24(d.time) })), meds:S.meds.meds } : null,
-    days: A.days.filter(d => d.slots.some(Boolean) || d.doses.length).map(d => ({ date:d.ds, slots:d.slots, source:d.src, tags:d.tags,
+    days: A.days.filter(d => d.slots.some(Boolean) || d.doses.length).map(d => ({ date:d.ds, slots:d.slots, source:d.src, tags:d.tags, woke:woke(d.ds),
       doses_taken:d.doses.map(e => { const dt = new Date(e.ts); return { time: pad(dt.getHours()) + ':' + pad(dt.getMinutes()), column: colHead(e) }; }) })) };
 }
 const fmt24 = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
@@ -699,7 +728,7 @@ function installHTML(gate){
     '<h1>' + t('instTitle') + '</h1><p class="muted" style="margin:0">' + t('instSub') + '</p>';
   if (deferredInstall) h += '<button class="btn pri" type="button" data-act="install">' + t('instBtn') + '</button>';
   h += '<div class="card gsec">' + steps.map((s, i) => '<div class="gstep"><span class="n">' + (i + 1) + '</span><p>' + s + '</p></div>').join('') + '</div>';
-  if (gate) h += '<button class="btn ghost" type="button" data-act="skipinstall" style="align-self:flex-start">' + t('instAnyway') + '</button>' + (ios ? '<p class="muted small" style="margin:0">' + t('instWarnIos') + '</p>' : '');
+  if (gate) h += '<button class="btn ghost" type="button" data-act="skipinstall" style="align-self:flex-start">' + t('instAnyway') + '</button>' + (ios ? '<p class="muted small" style="margin:0">' + t('instWarnIos') + '</p>' : '') + restoreWHTML();
   return h + '</div>';
 }
 function welcomeHTML(){
@@ -707,7 +736,20 @@ function welcomeHTML(){
     '<div class="card sec" style="margin-top:8px"><label class="field"><span>' + t('name') + '</span><input class="inp" id="w_name" maxlength="30" autocomplete="off"></label>' +
     '<div class="field"><span>' + t('lang') + '</span><div class="seg" role="group"><button type="button" data-wlang="en" aria-pressed="' + (L() === 'en') + '">English</button><button type="button" data-wlang="ar" aria-pressed="' + (L() === 'ar') + '">العربية</button></div></div>' +
     '<button class="btn pri" type="button" data-act="begin">' + t('start') + '</button></div>' +
-    '<button class="btn ghost" type="button" data-act="example" style="align-self:flex-start">' + t('example') + '</button></div>';
+    restoreWHTML() + '<button class="btn ghost" type="button" data-act="example" style="align-self:flex-start">' + t('example') + '</button></div>';
+}
+/* "I already have a diary – restore my backup" (welcome screen and install gate): no new diary is made first */
+function restoreWHTML(){
+  let h = '<label class="btn" style="display:inline-flex;align-items:center;align-self:flex-start;cursor:pointer">' + t('haveDiary') + '<input type="file" accept=".json,application/json" id="restorew" hidden></label>';
+  if (ui.wErr) h += '<p class="err" role="alert" style="margin:0">' + esc(ui.wErr) + '</p>';
+  if (ui.wRestore) { const r = ui.wRestore, bd = (r.settings && r.settings.lastBackup) || ''; h += '<div class="confirm" style="border-color:var(--accent)"><span>' + esc(t('wRestoreSure', { id: '\u2066' + r.profile.id.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') + '\u2069', d: bd ? fmtDate(bd, { day:'numeric', month:'long', year:'numeric' }) : '—' })) + '</span><div class="row"><button class="btn pri" type="button" data-act="wrestoreyes">' + t('restoreYes') + '</button><button class="btn" type="button" data-act="wrestoreno">' + t('cancel') + '</button></div></div>'; }
+  return h;
+}
+/* a backup file -> diary state, or throws */
+function readBackup(txt){
+  const d = JSON.parse(txt);
+  if (!d || d.format !== 'movement-diary-backup' || !d.profile || !/^\d{10}$/.test(String(d.profile.id || '')) || !Array.isArray(d.events)) throw new Error('not a backup');
+  delete d.format; delete d.app; d.demo = false; return d;
 }
 function apptHTML(){
   const v = S.settings.visit, td = todayS(); if (!v || v < td) return '';
@@ -745,14 +787,17 @@ function todayHTML(){
   let chip = m.k === 'visit' ? '<span class="chip hot">' + t('modeVisit', { n:m.n }) + '</span>' : m.k === 'hard' ? '<span class="chip hot">' + t('modeHard') + '</span>' : '';
   let h = '<header class="top"><div class="brand"><img src="' + LOGO + '" alt=""><div><h1>' + t('hello') + (S.profile.name ? ', ' + esc(S.profile.name) : '') + '</h1><div class="muted small">' + esc(fmtDate(td, { weekday:'long', day:'numeric', month:'long' })) + '</div></div></div><div class="row" style="flex-direction:column;align-items:flex-end;gap:6px">' + chip + '<button class="btn sm helpbtn" type="button" data-tab="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg>' + t('howTo') + '</button></div></header>';
   const ci = dueCheckin();
+  if (S.settings.remAgain) h += '<section class="card sec" style="margin-top:6px;border-color:var(--accent)"><h2>' + t('remAgainT') + '</h2><p class="muted small" style="margin:0">' + t('remAgain') + '</p><div class="row"><button class="btn pri" type="button" data-act="remagain">' + t('remAgainBtn') + '</button><button class="btn" type="button" data-act="remagainok">' + t('gotIt') + '</button></div></section>';
+  if (S.settings.idNote && !S.demo) h += '<section class="card sec" style="margin-top:6px;border-color:var(--accent)"><h2>' + t('idNoteT') + '</h2><p style="margin:0">' + t('idNote', { id: '<b class="num" dir="ltr">' + S.profile.id.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') + '</b>' }) + '</p><div class="row"><button class="btn pri" type="button" data-act="idnoted">' + t('idNoted') + '</button></div></section>';
   h += apptHTML();
   h += nudgeHTML();
   if (backupDue()) h += '<section class="card sec" style="margin-top:6px;border-color:var(--accent)"><h2>' + t('bkDueT') + '</h2><p class="muted small" style="margin:0">' + t('bkDueSub') + '</p><div class="row"><button class="btn pri" type="button" data-act="backup">' + t('saveBackup') + '</button><button class="btn" type="button" data-act="bklater">' + t('later') + '</button></div></section>';
   h += sepr('#3fe08e', 'sepObserve') + '<section class="card sec tab" style="--c:#3fe08e" aria-labelledby="hn"><h2 id="hn">' + t('howNow') + '</h2>';
+  if (wakeDue()) h += wakeHTML();
   if (ci) h += '<div class="prompt"><span><b>' + t('ci_' + ci.kind, { t:fmtTime(ci.t) }) + '</b><br>' + t('ciAsk') + '</span></div>';
   h += '<div class="when"><span class="lbl">' + t('changed') + ':</span>' + [0, 30, 60].map(v => '<button type="button" class="tog" data-when="' + v + '" aria-pressed="' + (ui.when === v) + '">' + t(v === 0 ? 'now' : 'ago' + v) + '</button>').join('') + '</div>';
   h += '<div class="states">' + STATES.map(s => stateBtn(s, cur)).join('') + '</div>';
-  if (cur) h += '<p class="muted small" style="margin:0">' + t('stillNote', { t:fmtTs(cur.ts + carryOf(cur.s)) }) + '</p>';
+  if (cur) h += '<p class="muted small" style="margin:0">' + t('stillNote', { t:fmtTs(cur.ts + carryMs(cur)) }) + '</p>';
   if (cur && cur.s === 'off') h += '<div class="when"><span class="lbl">' + t('tags') + '</span>' + TAGS.map(g => '<button type="button" class="tog" data-tag="' + g + '" aria-pressed="' + ((cur.tags || []).indexOf(g) >= 0) + '">' + t('t_' + g) + '</button>').join('') + '</div>';
   h += '</section>';
   /* doses */
@@ -781,6 +826,11 @@ function todayHTML(){
   /* hard day */
   if (m.k !== 'visit') h += '<section class="card sec"><h2>' + t('hard') + '</h2><p class="muted small" style="margin:0">' + t('hardSub') + '</p><details class="what"><summary>' + t('hardQ') + '</summary><p>' + t('hardDef') + '</p></details><button class="btn' + (m.k === 'hard' ? '' : ' pri') + '" type="button" data-act="hard">' + t(m.k === 'hard' ? 'hardOff' : 'hardOn') + '</button></section>';
   return h;
+}
+function wakeHTML(){
+  return '<div class="wake confirm" style="border-color:var(--accent)" id="wakebox"><b>' + t('wakeT') + '</b><input class="inp" type="time" id="wk_t" value="' + (ui.wakeT || '') + '" style="max-width:10rem" dir="ltr">' +
+    '<span>' + t('wakeHow') + '</span><div class="when" style="flex-wrap:wrap">' + ['off','on','onm','ont'].map(s => '<button type="button" class="tog" data-wstate="' + s + '" aria-pressed="' + (ui.wakeS === s) + '"><i class="sw" style="--c:var(--s-' + s + ');display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--s-' + s + ');margin-inline-end:4px"></i>' + t('s_' + s) + '</button>').join('') + '</div>' +
+    '<div id="wk_err" class="err" hidden></div><div class="row"><button class="btn pri sm" type="button" data-act="wakesave">' + t('wakeSave') + '</button><button class="btn sm ghost" type="button" data-act="wakeskip">' + t('wakeSkip') + '</button></div></div>';
 }
 function paintHTML(){
   const ds = ui.paintDay, d = deriveDay(ds), base = dayStart(ds), nowSlot = Math.floor((Date.now() - base) / SLOT);
@@ -1057,11 +1107,20 @@ document.addEventListener('click', async e => {
   if (d.act === 'update') { if (swWaiting) swWaiting.postMessage('skipWaiting'); return; }
   if (d.act === 'begin') { const nm = ($('#w_name') || {}).value || ''; S = fresh(S0lang); S.profile.name = nm.trim(); migrate(); await flush(); protect().then(() => { if (ui.tab === 'me') render(); }); ui.tab = 'today'; render(); return; }
   if (d.act === 'example') { S = demoData(); migrate(); ui.tab = 'today'; render(); return; }
+  if (d.act === 'wrestoreno') { ui.wRestore = null; render(); return; }
+  if (d.act === 'wrestoreyes' && ui.wRestore && !S) {
+    S = ui.wRestore; ui.wRestore = null; ui.wErr = ''; migrate();
+    delete S.settings.push; S.settings.remAgain = true; S.settings.idNote = false;   /* a new install has its own phone address */
+    await flush(); protect().then(() => { if (ui.tab === 'me') render(); }); ui.tab = 'today'; toast(t('restored')); render(); scrollTo(0, 0); return;
+  }
   if (!S) return;
   if (d.tab) { scanStop(); ui.scanMsg = ''; ui.scanOther = null; ui.showQR = false; ui.tab = d.tab; ui.confirmDel = false; ui.pendingRestore = null; ui.askTake = null; render(); scrollTo(0, 0); return; }
   if (d.when != null) { ui.when = +d.when; render(); return; }
+  if (d.wstate) { ui.wakeT = ($('#wk_t') || {}).value || ui.wakeT || ''; ui.wakeS = d.wstate; render(); return; }
   if (d.state) {
-    addEvent({ ts: Date.now() - ui.when * MIN, k:'s', s:d.state, tags:[], src:'live' }); ui.when = 0; toast(t('saved') + ' · ' + t('s_' + d.state)); render(); return;
+    const ev = { ts: Date.now() - ui.when * MIN, k:'s', s:d.state, tags:[], src:'live' };
+    if (diaryDay() && d.state !== 'sleep') ev.carry = DIARY_CARRY;
+    addEvent(ev); ui.when = 0; toast(t('saved') + ' · ' + t('s_' + d.state)); render(); return;
   }
   if (d.tag) { const c = currentState(); if (!c) return; c.tags = c.tags || []; const k = c.tags.indexOf(d.tag); k >= 0 ? c.tags.splice(k, 1) : c.tags.push(d.tag); save(); render(); return; }
   if (d.take != null) {
@@ -1103,7 +1162,19 @@ document.addEventListener('click', async e => {
     case 'sharecsv': saveFile('masar-diary-' + S.profile.id + '-' + todayS() + '.csv', '\ufeff' + clinicCSV(), 'text/csv'); break;
     case 'backup': if (S.demo) break; if (await saveFile('masar-backup-' + todayS() + '.json', JSON.stringify(Object.assign({ format:'movement-diary-backup', app:'Masar ' + APP_VERSION }, S, { settings:Object.assign({}, S.settings, { lastBackup:todayS() }) })), 'application/json')) { S.settings.lastBackup = todayS(); S.settings.bkSnooze = ''; save(); render(); } break;
     case 'bklater': S.settings.bkSnooze = addDays(todayS(), 7); save(); render(); break;
-    case 'restoreyes': if (ui.pendingRestore) { const keep = S.settings.push; S = ui.pendingRestore; ui.pendingRestore = null; migrate(); if (keep) S.settings.push = Object.assign({}, keep, { sig: null }); else delete S.settings.push; save(); toast(t('restored')); render(); pushSyncSoon(); } break;
+    case 'remagain': S.settings.remAgain = false; save(); ui.tab = 'me'; render(); scrollTo(0, 0); break;
+    case 'remagainok': S.settings.remAgain = false; save(); render(); break;
+    case 'idnoted': S.settings.idNote = false; save(); render(); break;
+    case 'wakeskip': S.settings.wake[todayS()] = 'skip'; ui.wakeS = ''; ui.wakeT = ''; save(); render(); break;
+    case 'wakesave': {
+      const v = ($('#wk_t') || {}).value || '', ft = firstTapToday(), td = todayS(), b0 = dayStart(td);
+      if (!/^\d\d:\d\d$/.test(v) || !ui.wakeS) { showErr('wk_err', t('wakeNeed')); break; }
+      const w = +v.slice(0, 2) * 60 + +v.slice(3, 5);
+      if (ft && b0 + w * MIN > ft.ts) { showErr('wk_err', t('wakeBad', { t: fmtTs(ft.ts) })); break; }
+      S.settings.wake[td] = w; addEvent({ ts: b0 + w * MIN, k:'s', s:ui.wakeS, tags:[], src:'wake', carry:DIARY_CARRY });
+      ui.wakeS = ''; ui.wakeT = ''; toast(t('wakeSaved', { t: fmtTime(w) })); render(); break;
+    }
+    case 'restoreyes': if (ui.pendingRestore) { const keep = S.settings.push; S = ui.pendingRestore; ui.pendingRestore = null; migrate(); S.settings.idNote = false; if (keep) { S.settings.push = Object.assign({}, keep, { sig: null }); S.settings.remAgain = false; } else { delete S.settings.push; S.settings.remAgain = !!(ui.pendingHadPush); } save(); toast(t('restored')); render(); pushSyncSoon(); } break;
     case 'restoreno': ui.pendingRestore = null; render(); break;
     case 'del': ui.confirmDel = true; render(); break;
     case 'delno': ui.confirmDel = false; render(); break;
@@ -1112,15 +1183,17 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('change', async e => {
-  const el = e.target; if (!S) return;
+  const el = e.target;
+  if (el.id === 'restorew' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.wErr = ''; ui.wRestore = null; try { ui.wRestore = readBackup(await f.text()); } catch (x) { ui.wErr = t('notBackup'); } render(); return; }
+  if (!S) return;
   if (el.id === 'medfile' && el.files[0]) { const f = el.files[0]; el.value = ''; importMeds(await f.text()); }
   if (el.id === 'scanphoto' && el.files[0]) { const f = el.files[0]; el.value = ''; try { scanGot(await MasarLink.scanImage(f)); } catch (x) { ui.scanMsg = t('scanNone'); render(); } }
   if (el.id === 'photoin' && el.files[0] && photoFor) { try { S.photos[photoFor] = await resizeImage(el.files[0]); save(); render(); } catch (x) {} }
-  if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; try { if (S.demo) throw 0; const d = JSON.parse(await f.text()); if (d.format !== 'movement-diary-backup' || !d.profile || !/^\d{10}$/.test(String(d.profile.id || '')) || !Array.isArray(d.events)) throw 0; delete d.format; ui.pendingRestore = d; render(); } catch (x) { toast(t('badFile')); } }
+  if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; try { if (S.demo) throw 0; const d = readBackup(await f.text()); ui.pendingHadPush = !!(d.settings && d.settings.push); ui.pendingRestore = d; render(); } catch (x) { toast(t('notBackup')); } }
   if (el.id === 'remDose' || el.id === 'remCheck') { S.settings[el.id] = el.checked; save(); }
   if (el.dataset.coltime != null && el.value) { const [h, m] = el.value.split(':').map(Number); S.meds.times[+el.dataset.coltime] = h * 60 + m; save(); render(); }
 });
-document.addEventListener('input', e => { if (S && e.target.id === 'nm') { S.profile.name = e.target.value.trim(); save(); } });
+document.addEventListener('input', e => { if (S && e.target.id === 'nm') { S.profile.name = e.target.value.trim(); save(); } if (e.target.id === 'wk_t') ui.wakeT = e.target.value; });
 let lastX = 0, lastY = 0, scrollRAF = 0;
 function paintAt(x, y){ const el = document.elementFromPoint(x, y), c = el && el.closest && el.closest('#pgrid .cell'); if (c) paintCell(c); }
 function edgeScroll(){
