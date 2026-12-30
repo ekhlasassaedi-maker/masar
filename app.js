@@ -110,7 +110,9 @@ en:{
   idNoteT:'Write down your diary ID', idNote:'Your diary ID is {id}. Write it on paper, and save a backup now and then. If you change phones, the backup brings your diary back with the same ID.', idNoted:'I wrote it down',
   wakeT:'When did you wake up today?', wakeHow:'How were you when you woke?', wakeSave:'Save', wakeSkip:'Skip today',
   wakeBad:'Choose a time before your first entry today ({t}).', wakeNeed:'Choose the time and how you were when you woke.', wakeSaved:'Saved · woke at {t}',
-  p_src:'Of the recorded time, {p}% was tapped at the moment, {c}% was carried on from a tap until the next one, and {r}% was filled in later.'
+  p_src:'Of the recorded time, {p}% was tapped at the moment, {c}% was carried on from a tap until the next one, and {r}% was filled in later.',
+  wsT:'Share of your waking day', wsOff:'OFF', wsOnt:'Troublesome dyskinesia', wsDys:'Any dyskinesia',
+  wsDoc:'For your doctor · MDS-UPDRS 4.3 (time in OFF): {a} · 4.1 (time with dyskinesia): {b}', wsNote:'Counted on full days only. Sleep and empty hours are left out.'
 },
 ar:{
   hello:'مرحباً', today:'اليوم', meds:'أدويتي', trends:'المتابعة', me:'أنا والمشاركة',
@@ -220,7 +222,9 @@ ar:{
   idNoteT:'اكتب رقم مذكرتك', idNote:'رقم مذكرتك {id}. اكتبه على ورقة، واحفظ نسخة احتياطية من حين لآخر؛ فإن غيّرت جوالك أعادت النسخةُ مذكرتك بالرقم نفسه.', idNoted:'كتبته',
   wakeT:'متى استيقظت اليوم؟', wakeHow:'كيف كانت حالتك حين استيقظت؟', wakeSave:'احفظ', wakeSkip:'تخطَّ اليوم',
   wakeBad:'اختر وقتاً قبل أول تسجيل لك اليوم ({t}).', wakeNeed:'اختر الوقت وحالتك حين استيقظت.', wakeSaved:'تم الحفظ · استيقظت الساعة {t}',
-  p_src:'من الوقت المسجل: {p}٪ ضغطتَه في حينه، و{c}٪ امتدّ من ضغطة إلى التي بعدها، و{r}٪ أكملته لاحقاً.'
+  p_src:'من الوقت المسجل: {p}٪ ضغطتَه في حينه، و{c}٪ امتدّ من ضغطة إلى التي بعدها، و{r}٪ أكملته لاحقاً.',
+  wsT:'نسبتها من ساعات يقظتك', wsOff:'أوف OFF', wsOnt:'حركات تلوّي مزعجة', wsDys:'أي حركات تلوّي',
+  wsDoc:'لطبيبك · MDS-UPDRS 4.3 (وقت الأوف): {a} · 4.1 (وقت حركات التلوّي): {b}', wsNote:'تُحسب من الأيام المكتملة وحدها، ولا تدخل فيها ساعات النوم ولا الساعات الفارغة.'
 }};
 const STATES = ['sleep','off','on','onm','ont'];
 const TAGS = ['pain','tremor','freeze'];
@@ -231,7 +235,7 @@ const DAY = 864e5, SLOT = 18e5, MIN = 6e4;
    - AES-GCM 256 key generated on the phone, non-extractable, kept in the same database.
    - Every change is written in a single transaction (all or nothing), debounced, and flushed when the app goes to the background.
    - navigator.storage.persist() asks the phone not to clear the data automatically. */
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const DB_NAME = 'masar', STORE = 'kv';
 let S = null, memOnly = false, db = null, cKey = null, encOK = false, saveT = 0;
 const store = { persisted:false, canPersist:!!(navigator.storage && navigator.storage.persist) };
@@ -331,7 +335,8 @@ function doseSlots(){
   const m = S.meds; if (!m || !Array.isArray(m.columns)) return [];
   const out = [];
   m.columns.forEach((h, j) => {
-    const time = (m.times && m.times[j] != null) ? m.times[j] : parseHead(h);
+    let time = (m.times && m.times[j] != null) ? m.times[j] : parseHead(h);
+    if (time != null && time < DOSE_DAY_START) time += 1440;   /* a night dose before 3 AM belongs to the evening before */
     const items = (m.meds || []).map(x => ({ name:x.name, generic:x.generic, amt:(x.cells || [])[j] || '' })).filter(x => x.amt);
     if (items.length) out.push({ col:j, head:h, time:time, items:items });
   });
@@ -360,9 +365,14 @@ function deriveDay(ds){
   const now = Date.now(); for (let i = 0; i < 48; i++) if (base + i * SLOT > now) { slots[i] = null; src[i] = null; }
   return { slots, src, tags };
 }
-function dosesOn(ds){ const b = dayStart(ds); return S.events.filter(e => e.k === 'dose' && e.ts >= b && e.ts < b + DAY); }
+/* Doses are counted by "dose day", 3 AM to 3 AM: a bedtime dose taken at 00:40 belongs to the evening before.
+   Dose-slot times after midnight are kept as minutes past 24:00 (e.g. 1470 = 00:30 the next morning). */
+const DOSE_DAY_START = 180;
+const doseDayS = () => dStr(new Date(Date.now() - DOSE_DAY_START * MIN));
+function dosesOn(ds){ const b = dayStart(ds) + DOSE_DAY_START * MIN; return S.events.filter(e => e.k === 'dose' && e.ts >= b && e.ts < b + DAY); }
+function skipsOn(ds){ const b = dayStart(ds) + DOSE_DAY_START * MIN; return S.events.filter(e => e.k === 'skip' && e.ts >= b && e.ts < b + DAY); }
 /* a dose tap belongs to a schedule slot by its heading and time; older taps only stored the column number */
-const sameSlot = (e, d) => e.head != null ? (e.head === d.head && (e.at == null || d.time == null || e.at === d.time)) : e.col === d.col;
+const sameSlot = (e, d) => e.head != null ? (e.head === d.head && (e.at == null || d.time == null || e.at % 1440 === d.time % 1440)) : e.col === d.col;
 const colHead = e => e.head != null ? e.head : (S.meds && S.meds.columns ? S.meds.columns[e.col] : null);
 function currentState(){
   const now = Date.now();
@@ -447,7 +457,7 @@ function checkins(){
    record kept on the phone. In this preview (no service worker) the buttons only show the flow. */
 const REMIND_AT = 9 * 60;   /* minutes after midnight, local time */
 /* PROTO_VERSION: the Masar web-app version this prototype matches. Bump it when a new app version is built from here. */
-const PROTO_VERSION = '1.0.3';
+const PROTO_VERSION = '1.0.4';
 const PUSH_URL = (typeof MASAR_PUSH_URL === 'string' ? MASAR_PUSH_URL : '').trim();   /* set in config.js */
 const VAPID_PUBLIC = 'BEz7oa4IHzImCTh1yy4MsIOqaMOk_Qt4CAeO8BLVqvGgEaEIFpmicx77Ik_Pd3xGyxlMRpm6Ub86jpGX7bZGzoc';
 const IS_APP = !!document.querySelector('link[rel="manifest"]');
@@ -554,7 +564,7 @@ function dueCheckin(){
 /* ================= analysis ================= */
 function rangeDays(n){ const td = todayS(), a = []; for (let i = n - 1; i >= 0; i--) a.push(addDays(td, -i)); return a; }
 function analyse(n){
-  const days = rangeDays(n).map(ds => Object.assign({ ds }, deriveDay(ds), { doses:dosesOn(ds) }));
+  const days = rangeDays(n).map(ds => Object.assign({ ds }, deriveDay(ds), { doses:dosesOn(ds), skips:skipsOn(ds) }));
   let rec = 0, live = 0, carried = 0, cnt = { sleep:0, off:0, on:0, onm:0, ont:0 }, nDays = 0, pain = 0;
   const bins = Array.from({ length:9 }, () => ({ n:0, off:0, on:0, onm:0, ont:0 }));
   const allDoses = S.events.filter(e => e.k === 'dose').map(e => e.ts);
@@ -573,8 +583,13 @@ function analyse(n){
     let prev = null; d.slots.forEach((s, i) => { if (s === 'off' && prev !== 'off' && d.tags[i] && d.tags[i].indexOf('pain') >= 0) pain++; prev = s; });
   });
   const perDay = k => nDays ? cnt[k] / 2 / nDays : 0;
-  return { days, nDays, rec, live, carried, cnt, bins, pain, avg:{ off:perDay('off'), ont:perDay('ont'), on:perDay('on') + perDay('onm') } };
+  /* share of the waking day (full days only): awake = filled half-hours that are not Asleep */
+  const awake = cnt.off + cnt.on + cnt.onm + cnt.ont, pctOf = v => awake ? 100 * v / awake : 0;
+  const wake = awake ? { off:pctOf(cnt.off), ont:pctOf(cnt.ont), dys:pctOf(cnt.onm + cnt.ont) } : null;
+  return { days, nDays, rec, live, carried, cnt, bins, pain, wake, avg:{ off:perDay('off'), ont:perDay('ont'), on:perDay('on') + perDay('onm') } };
 }
+/* MDS-UPDRS 4.1 / 4.3 score from a share of the waking day: 0 none, 1 up to 25%, 2 26-50%, 3 51-75%, 4 above 75% */
+const updrsBand = p => { const r = Math.round(p); return r <= 0 ? 0 : r <= 25 ? 1 : r <= 50 ? 2 : r <= 75 ? 3 : 4; };
 function hoursText(m){
   const h = Math.floor(m / 60), half = m % 60 >= 30;
   if (L() !== 'ar') return h + (half ? '½' : '') + ' h';
@@ -659,7 +674,7 @@ async function saveFile(name, data, type){
 }
 function firstDay(){
   let f = todayS();
-  S.events.forEach(e => { const ds = dStr(new Date(e.ts)); if (ds < f) f = ds; });
+  S.events.forEach(e => { const ds = dStr(new Date(e.ts - (e.k === 'dose' || e.k === 'skip' ? DOSE_DAY_START * MIN : 0))); if (ds < f) f = ds; });
   Object.keys(S.paint || {}).forEach(ds => { if (ds < f) f = ds; });
   return f;
 }
@@ -670,16 +685,24 @@ function clinicExport(){
   return { format:'movement-diary', version:2, app:'Masar ' + APP_VERSION, id:S.profile.id, exported:new Date().toISOString(), resolution_min:30,
     states:{ sleep:'Asleep', off:'OFF', on:'ON without dyskinesia', onm:'ON with non-troublesome dyskinesia', ont:'ON with troublesome dyskinesia' },
     sources:{ live:'tapped in that half-hour', carried:'carried on from the last tap until the next one', recall:'filled in later' },
-    medication_table: S.meds ? { issued:S.meds.issued, columns:S.meds.columns, times:doseSlots().map(d => ({ column:d.head, time:d.time == null ? null : fmt24(d.time) })), meds:S.meds.meds } : null,
-    days: A.days.filter(d => d.slots.some(Boolean) || d.doses.length).map(d => ({ date:d.ds, slots:d.slots, source:d.src, tags:d.tags, woke:woke(d.ds),
-      doses_taken:d.doses.map(e => { const dt = new Date(e.ts); return { time: pad(dt.getHours()) + ':' + pad(dt.getMinutes()), column: colHead(e) }; }) })) };
+    medication_table: S.meds ? { issued:S.meds.issued, columns:S.meds.columns, times:doseSlots().map(d => ({ column:d.head, time:d.time == null ? null : fmt24(d.time % 1440) })), meds:S.meds.meds } : null,
+    days: A.days.filter(d => d.slots.some(Boolean) || d.doses.length || d.skips.length).map(d => ({ date:d.ds, slots:d.slots, source:d.src, tags:d.tags, woke:woke(d.ds),
+      doses_taken:d.doses.map(e => doseRec(d.ds, e.ts, colHead(e))),
+      doses_skipped:d.skips.map(e => e.at != null ? Object.assign({ time: fmt24(e.at % 1440), column: colHead(e) }, e.at >= 1440 ? { after_midnight:true } : {}) : doseRec(d.ds, e.ts, colHead(e))) })) };
+}
+/* a dose time for the clinic file; a dose after midnight keeps its clock time and is flagged, since it counts on the day before */
+function doseRec(ds, ts, column){
+  const dt = new Date(ts), r = { time: pad(dt.getHours()) + ':' + pad(dt.getMinutes()), column };
+  if (ts >= dayStart(ds) + DAY) r.after_midnight = true;
+  return r;
 }
 const fmt24 = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
 function clinicCSV(){
   const x = clinicExport(), rows = [['diary_id','date','time','record','value','source','tags']];
   x.days.forEach(d => {
     d.slots.forEach((s, i) => { if (s) rows.push([x.id, d.date, fmt24(i * 30), 'state', s, d.source[i], (d.tags[i] || []).join(' ')]); });
-    d.doses_taken.forEach(e => rows.push([x.id, d.date, e.time, 'dose_taken', e.column || '', 'live', '']));
+    d.doses_taken.forEach(e => rows.push([x.id, d.date, e.time, 'dose_taken', e.column || '', 'live', e.after_midnight ? 'after midnight' : '']));
+    d.doses_skipped.forEach(e => rows.push([x.id, d.date, e.time, 'dose_skipped', e.column || '', 'live', e.after_midnight ? 'after midnight' : '']));
   });
   return rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 }
@@ -768,7 +791,7 @@ function nudgeHTML(){
 }
 /* the next dose today that is not marked yet (shown in the app; no phone alert) */
 function nextDose(){
-  const td = todayS(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = S.events.filter(e => e.k === 'skip' && e.ts >= b && e.ts < b + DAY);
+  const td = doseDayS(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = skipsOn(td);
   const d = doseSlots().find(d => d.time != null && !taken.some(e => sameSlot(e, d)) && !skips.some(e => sameSlot(e, d)) && nowM <= d.time + 120);
   return d ? Object.assign({ diff: d.time - nowM }, d) : null;
 }
@@ -801,7 +824,7 @@ function todayHTML(){
   if (cur && cur.s === 'off') h += '<div class="when"><span class="lbl">' + t('tags') + '</span>' + TAGS.map(g => '<button type="button" class="tog" data-tag="' + g + '" aria-pressed="' + ((cur.tags || []).indexOf(g) >= 0) + '">' + t('t_' + g) + '</button>').join('') + '</div>';
   h += '</section>';
   /* doses */
-  const ds = doseSlots(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = S.events.filter(e => e.k === 'skip' && e.ts >= b && e.ts < b + DAY);
+  const dd = doseDayS(), ds = doseSlots(), b = dayStart(dd), nowM = (Date.now() - b) / MIN, taken = dosesOn(dd), skips = skipsOn(dd);
   const nxd = nextDose();
   h += sepr('#f6e04b', 'sepMeds') + '<section class="card sec tab" style="--c:#f6e04b"><div class="spread"><h2>' + t('doses') + '</h2>' + (nxd ? '<span class="chip' + (nxd.diff <= 0 ? ' hot' : '') + '">' + t('nextDose') + ' ' + fmtTime(nxd.time) + ' · ' + (nxd.diff <= 0 ? t('due') : t('inX', { x: durTxt(nxd.diff) })) + '</span>' : '') + '</div>';
   if (!ds.length) h += '<p class="muted" style="margin:0">' + t('noMeds') + '</p>';
@@ -858,7 +881,7 @@ function medsHTML(){
   const m = S.meds;
   let h = '<header class="phead"><h1>' + t('medTitle') + '</h1>' + (m ? '<p>' + t('issued') + ' ' + esc(fmtDate(m.issued, { day:'numeric', month:'short', year:'numeric' })) + '</p>' : '') + '</header>';
   if (m) {
-    const ds = doseSlots(), td = todayS(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = S.events.filter(e => e.k === 'skip' && e.ts >= b && e.ts < b + DAY);
+    const ds = doseSlots(), td = doseDayS(), b = dayStart(td), nowM = (Date.now() - b) / MIN, taken = dosesOn(td), skips = skipsOn(td);
     const done = d => taken.some(e => sameSlot(e, d)) || skips.some(e => sameSlot(e, d));
     const nx = ds.find(d => d.time != null && !done(d) && nowM <= d.time + 120);
     h += '<section class="nextc"><span class="lab">' + t('nextDose') + '</span>';
@@ -894,6 +917,11 @@ function trendsHTML(){
   const tile = (k, v, c) => '<div class="tile"><div class="k"><i style="--c:var(--s-' + c + ')"></i>' + t(k) + '</div><div class="v num">' + v.toFixed(1) + '<small>' + t('hrs') + '</small></div></div>';
   h += '<div class="tiles">' + tile('avgOff', A.avg.off, 'off') + tile('avgOnt', A.avg.ont, 'ont') + tile('avgOn', A.avg.on, 'on') +
     '<div class="tile"><div class="k">' + t('fullDays') + '</div><div class="v num">' + A.nDays + '<small>' + t('of') + ' ' + ui.range + '</small></div></div></div><p class="muted small" style="margin:6px 0 0">' + t('avgNote') + '</p>';
+  if (A.wake) {
+    const pc = (k, c, v) => '<div class="tile"><div class="k"><i style="--c:var(--s-' + c + ')"></i>' + t(k) + '</div><div class="v num">' + Math.round(v) + '<small>%</small></div></div>';
+    h += '<section class="card sec"><h2>' + t('wsT') + '</h2><div class="tiles">' + pc('wsOff', 'off', A.wake.off) + pc('wsOnt', 'ont', A.wake.ont) + pc('wsDys', 'onm', A.wake.dys) + '</div>' +
+      '<p class="small" style="margin:0">' + t('wsDoc', { a: updrsBand(A.wake.off), b: updrsBand(A.wake.dys) }) + '</p><p class="muted small" style="margin:0">' + t('wsNote') + '</p></section>';
+  }
   h += '<section class="card sec"><h2>' + t('timeline') + '</h2>' + legendHTML() + '<div class="legend"><span>' + t('recall') + '</span><span><svg width="10" height="12" aria-hidden="true"><path d="M5 0v12" stroke="var(--ink)" stroke-width="2"/></svg>' + t('doseMark') + '</span></div><div dir="ltr">' + timelineSVG(A) + '</div><div class="readout" id="ro1" aria-live="polite"></div></section>';
   h += '<section class="card sec"><h2>' + t('cycle') + '</h2><p class="muted small" style="margin:0">' + t('cycleSub') + '</p>' +
     '<div class="legend">' + ['off','on','onm','ont'].map(s => '<span><i style="--c:var(--s-' + s + ')"></i>' + t('s_' + s) + '</span>').join('') + '</div><div dir="ltr">' + cycleSVG(A) + '</div><div class="readout" id="ro2" aria-live="polite"></div></section>';
@@ -909,7 +937,7 @@ function timelineSVG(A){
     s += '<text x="0" y="' + (y + rowH - 4) + '" font-size="9.5">' + esc(fmtDate(d.ds, { day:'numeric', month:'short' })) + '</text>';
     s += '<rect x="' + lw + '" y="' + y + '" width="' + (W - lw) + '" height="' + rowH + '" rx="3" fill="var(--empty)"/>';
     d.slots.forEach((st, i) => { if (st) s += '<rect x="' + (lw + i * cw + 0.3).toFixed(2) + '" y="' + y + '" width="' + (cw - 0.6).toFixed(2) + '" height="' + rowH + '" fill="var(--s-' + st + ')"' + (d.src[i] === 'recall' ? ' fill-opacity=".5"' : '') + '/>'; });
-    d.doses.forEach(e => { const m = (e.ts - dayStart(d.ds)) / MIN, x = lw + m / 30 * cw; s += '<rect x="' + (x - 1).toFixed(1) + '" y="' + (y - 2) + '" width="2" height="' + (rowH + 4) + '" rx="1" fill="var(--ink)"/>'; });
+    d.doses.forEach(e => { const m = Math.min(1439, (e.ts - dayStart(d.ds)) / MIN), x = lw + m / 30 * cw; s += '<rect x="' + (x - 1).toFixed(1) + '" y="' + (y - 2) + '" width="2" height="' + (rowH + 4) + '" rx="1" fill="var(--ink)"/>'; });
     s += '<rect class="hit" data-day="' + d.ds + '" x="' + lw + '" y="' + y + '" width="' + (W - lw) + '" height="' + rowH + '" fill="transparent"/>';
   });
   [0, 6, 12, 18, 24].forEach(hh => { const x = lw + hh * 2 * cw; s += '<text x="' + x + '" y="' + (H - 4) + '" font-size="9" text-anchor="' + (hh === 0 ? 'start' : hh === 24 ? 'end' : 'middle') + '">' + (L() === 'ar' ? (hh === 0 || hh === 24 ? '12ص' : hh === 12 ? '12م' : hh === 6 ? '6ص' : '6م') : (hh === 0 || hh === 24 ? '12a' : hh === 12 ? '12p' : hh === 6 ? '6a' : '6p')) + '</text>'; });
@@ -1061,18 +1089,18 @@ function scanHTML(){
 }
 let scanAbort = null;
 function scanStop(){ if (scanAbort) { scanAbort.abort(); scanAbort = null; } const w = $('#scanlive'); if (w) w.hidden = true; }
-function scanGot(b){
+async function scanGot(b){
   scanStop(); ui.scanMsg = ''; ui.scanOther = null;
   if (!b) { ui.scanMsg = t('scanNone'); render(); return; }
   if (MasarLink.kind(b) !== 'meds') { ui.scanMsg = t('scanWrong'); render(); return; }
-  let r; try { r = MasarLink.decMeds(b); } catch (e) { ui.scanMsg = t('scanWrong'); render(); return; }
+  let r; try { r = await MasarLink.decMedsAny(b); } catch (e) { ui.scanMsg = t('scanWrong'); render(); return; }
   if (r.did && r.did !== S.profile.id) { ui.scanOther = r; render(); return; }
   importMeds(JSON.stringify(r.table)); if (r.did) toast(t('imported') + ' · ' + t('scanOk'));
 }
 async function scanCamera(){
   scanStop(); ui.scanMsg = ''; const w = $('#scanlive'); if (!w) return; w.hidden = false;
   scanAbort = new AbortController();
-  try { const b = await MasarLink.scanCamera($('#scanvideo'), scanAbort.signal); if (b) scanGot(b); }
+  try { const b = await MasarLink.scanCamera($('#scanvideo'), scanAbort.signal); if (b) await scanGot(b); }
   catch (e) { scanStop(); ui.scanMsg = t('scanNoCam'); render(); }
 }
 function importMeds(txt){
@@ -1125,12 +1153,12 @@ document.addEventListener('click', async e => {
   if (d.tag) { const c = currentState(); if (!c) return; c.tags = c.tags || []; const k = c.tags.indexOf(d.tag); k >= 0 ? c.tags.splice(k, 1) : c.tags.push(d.tag); save(); render(); return; }
   if (d.take != null) {
     const slot = doseSlots().find(x => x.col === +d.take); if (!slot) return;
-    const b0 = dayStart(todayS()), nowM = (Date.now() - b0) / MIN;
+    const b0 = dayStart(doseDayS()), nowM = (Date.now() - b0) / MIN;
     if (slot.time != null && nowM - slot.time > 30 && ui.askTake !== slot.col) { ui.askTake = slot.col; render(); return; }
     const ts = d.when2 === 'sched' ? b0 + slot.time * MIN : Date.now();
     ui.askTake = null; addEvent({ ts, k:'dose', col:slot.col, head:slot.head, at:slot.time }); const nx2 = nextDose(); toast(t('saved') + (nx2 ? ' · ' + t('nextDose') + ' ' + fmtTime(nx2.time) : '')); render(); return;
   }
-  if (d.undo != null) { const slot = doseSlots().find(x => x.col === +d.undo); if (!slot) return; const b0 = dayStart(todayS()); S.events = S.events.filter(e => !((e.k === 'dose' || e.k === 'skip') && e.ts >= b0 && e.ts < b0 + DAY && sameSlot(e, slot))); ui.askTake = null; save(); toast(t('undone')); render(); return; }
+  if (d.undo != null) { const slot = doseSlots().find(x => x.col === +d.undo); if (!slot) return; const b0 = dayStart(doseDayS()) + DOSE_DAY_START * MIN; S.events = S.events.filter(e => !((e.k === 'dose' || e.k === 'skip') && e.ts >= b0 && e.ts < b0 + DAY && sameSlot(e, slot))); ui.askTake = null; save(); toast(t('undone')); render(); return; }
   if (d.skip != null) { const slot = doseSlots().find(x => x.col === +d.skip); if (!slot) return; ui.askTake = null; addEvent({ ts: Date.now(), k:'skip', col:slot.col, head:slot.head, at:slot.time }); render(); return; }
   if (d.pmode) { ui.pmode = d.pmode; const g = document.querySelector('#pgrid'); if (g) g.dataset.pm = d.pmode; document.querySelectorAll('[data-pmode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pmode === d.pmode)); return; }
   if (d.cell != null) { paintCell(b); save(); return; }
@@ -1187,7 +1215,7 @@ document.addEventListener('change', async e => {
   if (el.id === 'restorew' && el.files[0]) { const f = el.files[0]; el.value = ''; ui.wErr = ''; ui.wRestore = null; try { ui.wRestore = readBackup(await f.text()); } catch (x) { ui.wErr = t('notBackup'); } render(); return; }
   if (!S) return;
   if (el.id === 'medfile' && el.files[0]) { const f = el.files[0]; el.value = ''; importMeds(await f.text()); }
-  if (el.id === 'scanphoto' && el.files[0]) { const f = el.files[0]; el.value = ''; try { scanGot(await MasarLink.scanImage(f)); } catch (x) { ui.scanMsg = t('scanNone'); render(); } }
+  if (el.id === 'scanphoto' && el.files[0]) { const f = el.files[0]; el.value = ''; try { await scanGot(await MasarLink.scanImage(f)); } catch (x) { ui.scanMsg = t('scanNone'); render(); } }
   if (el.id === 'photoin' && el.files[0] && photoFor) { try { S.photos[photoFor] = await resizeImage(el.files[0]); save(); render(); } catch (x) {} }
   if (el.id === 'restorein' && el.files[0]) { const f = el.files[0]; el.value = ''; try { if (S.demo) throw 0; const d = readBackup(await f.text()); ui.pendingHadPush = !!(d.settings && d.settings.push); ui.pendingRestore = d; render(); } catch (x) { toast(t('notBackup')); } }
   if (el.id === 'remDose' || el.id === 'remCheck') { S.settings[el.id] = el.checked; save(); }
@@ -1220,7 +1248,7 @@ document.addEventListener('input', e => {
 /* redraw only when something time-dependent on Today has changed */
 function todaySig(){
   if (!S) return '';
-  const b = dayStart(todayS()), nowM = (Date.now() - b) / MIN, c = currentState(), ci = dueCheckin();
+  const b = dayStart(doseDayS()), nowM = (Date.now() - b) / MIN, c = currentState(), ci = dueCheckin();
   const doseSt = doseSlots().map(d => d.time == null ? 'x' : (nowM >= d.time - 20 && nowM <= d.time + 120 ? 'due' : nowM > d.time + 120 ? 'past' : 'up')).join(',');
   return [todayS(), Math.floor(nowM / 5), mode().k, ci ? ci.kind + ci.at : '', c ? c.ts : '', doseSt, nudgeDue()].join('|');
 }
